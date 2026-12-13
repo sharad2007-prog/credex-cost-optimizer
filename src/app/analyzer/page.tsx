@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link"; 
 import {
   modelPricing,
   calculateMonthlyCost,
@@ -80,9 +81,9 @@ export default function AnalyzerPage() {
   return (
     <main className="min-h-screen bg-[#080D12] px-6 py-12 text-white">
       <div className="mx-auto max-w-3xl">
-        <a href="/" className="text-xl font-bold text-emerald-400">
+        <Link href="/" className="text-xl font-bold text-emerald-400">
           TokenWise
-        </a>
+        </Link>
 
         <div className="mt-12">
           <p className="text-sm font-semibold uppercase tracking-widest text-emerald-400">
