@@ -1,0 +1,278 @@
+
+"use client";
+
+import { useState } from "react";
+import {
+  modelPricing,
+  calculateMonthlyCost,
+} from "@/lib/cost-engine";
+
+export default function AnalyzerPage() {
+  const [useCase, setUseCase] = useState("");
+  const [requests, setRequests] = useState("100000");
+  const [inputTokens, setInputTokens] = useState("1000");
+  const [outputTokens, setOutputTokens] = useState("500");
+  const [currentModel, setCurrentModel] = useState("gpt-4o");
+  const [priority, setPriority] = useState("balanced");
+
+  const [results, setResults] = useState<
+    {
+      name: string;
+      totalCost: number;
+      inputCost: number;
+      outputCost: number;
+    }[] | null
+  >(null);
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const monthlyRequests = Number(requests);
+    const avgInput = Number(inputTokens);
+    const avgOutput = Number(outputTokens);
+
+    if (
+      !Number.isSafeInteger(monthlyRequests) ||
+      !Number.isSafeInteger(avgInput) ||
+      !Number.isSafeInteger(avgOutput) ||
+      monthlyRequests <= 0 ||
+      avgInput <= 0 ||
+      avgOutput <= 0
+    ) {
+      alert("Please enter valid positive whole numbers.");
+      return;
+    }
+
+    const calculatedResults = modelPricing.map((model) => {
+      const cost = calculateMonthlyCost(
+        monthlyRequests,
+        avgInput,
+        avgOutput,
+        model
+      );
+
+      return {
+        name: model.name,
+        totalCost: cost.totalCost,
+        inputCost: cost.inputCost,
+        outputCost: cost.outputCost,
+      };
+    });
+
+    setResults(calculatedResults);
+  }
+
+  const currentResult = results?.find(
+    (result) =>
+      modelPricing.find((model) => model.name === result.name)?.id ===
+      currentModel
+  );
+
+  const cheapestResult = results
+    ? [...results].sort((a, b) => a.totalCost - b.totalCost)[0]
+    : null;
+
+  const savings =
+    currentResult && cheapestResult
+      ? currentResult.totalCost - cheapestResult.totalCost
+      : 0;
+
+  return (
+    <main className="min-h-screen bg-[#080D12] px-6 py-12 text-white">
+      <div className="mx-auto max-w-3xl">
+        <a href="/" className="text-xl font-bold text-emerald-400">
+          TokenWise
+        </a>
+
+        <div className="mt-12">
+          <p className="text-sm font-semibold uppercase tracking-widest text-emerald-400">
+            Workload analysis
+          </p>
+
+          <h1 className="mt-3 text-4xl font-bold">
+            Tell us about your AI workload.
+          </h1>
+
+          <p className="mt-4 text-gray-400">
+            Calculate your estimated monthly AI API costs and compare models.
+          </p>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="mt-10 space-y-7 rounded-2xl border border-white/10 bg-[#101820] p-8"
+        >
+          <div>
+            <label className="mb-2 block text-sm text-gray-300">
+              What are you building?
+            </label>
+            <textarea
+              required
+              value={useCase}
+              onChange={(e) => setUseCase(e.target.value)}
+              placeholder="Example: An AI customer support chatbot..."
+              className="w-full rounded-lg border border-white/10 bg-[#080D12] p-4 outline-none focus:border-emerald-400"
+              rows={3}
+            />
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm text-gray-300">
+              Monthly API requests
+            </label>
+            <input
+              type="number"
+              min="1"
+              step="1"
+              required
+              value={requests}
+              onChange={(e) => setRequests(e.target.value)}
+              className="w-full rounded-lg border border-white/10 bg-[#080D12] p-3 outline-none focus:border-emerald-400"
+            />
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div>
+              <label className="mb-2 block text-sm text-gray-300">
+                Average input tokens per request
+              </label>
+              <input
+                type="number"
+                min="1"
+                step="1"
+                required
+                value={inputTokens}
+                onChange={(e) => setInputTokens(e.target.value)}
+                className="w-full rounded-lg border border-white/10 bg-[#080D12] p-3 outline-none focus:border-emerald-400"
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm text-gray-300">
+                Average output tokens per request
+              </label>
+              <input
+                type="number"
+                min="1"
+                step="1"
+                required
+                value={outputTokens}
+                onChange={(e) => setOutputTokens(e.target.value)}
+                className="w-full rounded-lg border border-white/10 bg-[#080D12] p-3 outline-none focus:border-emerald-400"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm text-gray-300">
+              Current AI model
+            </label>
+            <select
+              value={currentModel}
+              onChange={(e) => setCurrentModel(e.target.value)}
+              className="w-full rounded-lg border border-white/10 bg-[#080D12] p-3 outline-none focus:border-emerald-400"
+            >
+              <option value="gpt-4o">GPT-4o</option>
+              <option value="gpt-4o-mini">GPT-4o mini</option>
+              <option value="claude-sonnet">Claude Sonnet</option>
+              <option value="gemini-flash">Gemini Flash</option>
+              <option value="other">Other / Not sure</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm text-gray-300">
+              What matters most to you?
+            </label>
+            <select
+              value={priority}
+              onChange={(e) => setPriority(e.target.value)}
+              className="w-full rounded-lg border border-white/10 bg-[#080D12] p-3 outline-none focus:border-emerald-400"
+            >
+              <option value="balanced">Balance cost and quality</option>
+              <option value="cost">Minimize cost</option>
+              <option value="quality">Maximize quality</option>
+              <option value="speed">Improve response speed</option>
+            </select>
+          </div>
+
+          <button
+            type="submit"
+            className="w-full rounded-lg bg-emerald-400 py-4 font-bold text-[#080D12] transition hover:bg-emerald-300"
+          >
+            Analyze my workload →
+          </button>
+        </form>
+
+        {results && (
+          <section className="mt-10 space-y-6">
+            <h2 className="text-2xl font-bold">Your cost analysis</h2>
+
+            {currentResult ? (
+              <div className="rounded-xl border border-white/10 bg-[#101820] p-6">
+                <p className="text-sm text-gray-400">
+                  Estimated monthly cost with your current model
+                </p>
+                <p className="mt-2 text-4xl font-bold text-emerald-400">
+                  ${currentResult.totalCost.toFixed(2)}
+                </p>
+                <p className="mt-3 text-sm text-gray-400">
+                  Input: ${currentResult.inputCost.toFixed(2)} · Output: $
+                  {currentResult.outputCost.toFixed(2)}
+                </p>
+              </div>
+            ) : (
+              <p className="text-gray-400">
+                Your current model is not in our pricing catalogue. Compare
+                the estimates below instead.
+              </p>
+            )}
+
+            <div className="rounded-xl border border-white/10 bg-[#101820] p-6">
+              <h3 className="mb-4 text-lg font-semibold">
+                Model cost comparison
+              </h3>
+
+              {results
+                .slice()
+                .sort((a, b) => a.totalCost - b.totalCost)
+                .map((result) => (
+                  <div
+                    key={result.name}
+                    className="flex items-center justify-between border-b border-white/10 py-4 last:border-0"
+                  >
+                    <div>
+                      <p className="font-medium">{result.name}</p>
+                      <p className="text-xs text-gray-400">
+                        Input ${result.inputCost.toFixed(2)} · Output $
+                        {result.outputCost.toFixed(2)}
+                      </p>
+                    </div>
+                    <p className="font-semibold text-emerald-400">
+                      ${result.totalCost.toFixed(2)}
+                    </p>
+                  </div>
+                ))}
+            </div>
+
+            {currentResult && cheapestResult && (
+              <div className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-6">
+                <p className="text-sm text-emerald-300">
+                  Lowest estimated cost: {cheapestResult.name}
+                </p>
+                <p className="mt-2 text-3xl font-bold text-white">
+                  ${savings.toFixed(2)} savings/month
+                </p>
+                <p className="mt-2 text-sm text-gray-400">
+                  Estimated difference compared with your selected model.
+                  This comparison considers price only, not model quality or
+                  latency.
+                </p>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
+    </main>
+  );
+}
