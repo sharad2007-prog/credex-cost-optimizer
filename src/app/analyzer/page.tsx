@@ -2,11 +2,14 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link"; 
+import Link from "next/link";
 import {
   modelPricing,
   calculateMonthlyCost,
 } from "@/lib/cost-engine";
+import { getRecommendation } from "@/lib/recommendation-engine";
+
+type Priority = "cost" | "balanced" | "quality" | "speed";
 
 export default function AnalyzerPage() {
   const [useCase, setUseCase] = useState("");
@@ -14,7 +17,7 @@ export default function AnalyzerPage() {
   const [inputTokens, setInputTokens] = useState("1000");
   const [outputTokens, setOutputTokens] = useState("500");
   const [currentModel, setCurrentModel] = useState("gpt-4o");
-  const [priority, setPriority] = useState("balanced");
+  const [priority, setPriority] = useState<Priority>("balanced");
 
   const [results, setResults] = useState<
     {
@@ -24,6 +27,12 @@ export default function AnalyzerPage() {
       outputCost: number;
     }[] | null
   >(null);
+
+  const [recommendation, setRecommendation] = useState<{
+    recommendedModel: string | null;
+    reason: string;
+    priority: Priority;
+  } | null>(null);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -61,6 +70,10 @@ export default function AnalyzerPage() {
     });
 
     setResults(calculatedResults);
+
+    setRecommendation(
+      getRecommendation(priority, calculatedResults)
+    );
   }
 
   const currentResult = results?.find(
@@ -187,7 +200,7 @@ export default function AnalyzerPage() {
             </label>
             <select
               value={priority}
-              onChange={(e) => setPriority(e.target.value)}
+              onChange={(e) => setPriority(e.target.value as Priority)}
               className="w-full rounded-lg border border-white/10 bg-[#080D12] p-3 outline-none focus:border-emerald-400"
             >
               <option value="balanced">Balance cost and quality</option>
@@ -208,6 +221,22 @@ export default function AnalyzerPage() {
         {results && (
           <section className="mt-10 space-y-6">
             <h2 className="text-2xl font-bold">Your cost analysis</h2>
+
+            {recommendation && (
+              <div className="rounded-xl border border-emerald-400/30 bg-[#101820] p-6">
+                <p className="text-sm font-semibold text-emerald-400">
+                  RECOMMENDATION · {recommendation.priority.toUpperCase()} PRIORITY
+                </p>
+
+                <h3 className="mt-3 text-2xl font-bold text-white">
+                  {recommendation.recommendedModel ?? "More data required"}
+                </h3>
+
+                <p className="mt-3 text-sm text-gray-400">
+                  {recommendation.reason}
+                </p>
+              </div>
+            )}
 
             {currentResult ? (
               <div className="rounded-xl border border-white/10 bg-[#101820] p-6">
