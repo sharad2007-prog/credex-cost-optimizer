@@ -8,6 +8,7 @@ import {
   calculateMonthlyCost,
 } from "@/lib/cost-engine";
 import { getRecommendation } from "@/lib/recommendation-engine";
+import { calculateOptimization } from "@/lib/optimization-engine";
 
 type Priority = "cost" | "balanced" | "quality" | "speed";
 
@@ -18,6 +19,12 @@ export default function AnalyzerPage() {
   const [outputTokens, setOutputTokens] = useState("500");
   const [currentModel, setCurrentModel] = useState("gpt-4o");
   const [priority, setPriority] = useState<Priority>("balanced");
+
+  const [cachingPercent, setCachingPercent] = useState(10);
+  const [batchingPercent, setBatchingPercent] = useState(5);
+  const [routingPercent, setRoutingPercent] = useState(20);
+  const [committedDiscountPercent, setCommittedDiscountPercent] =
+    useState(10);
 
   const [results, setResults] = useState<
     {
@@ -70,10 +77,7 @@ export default function AnalyzerPage() {
     });
 
     setResults(calculatedResults);
-
-    setRecommendation(
-      getRecommendation(priority, calculatedResults)
-    );
+    setRecommendation(getRecommendation(priority, calculatedResults));
   }
 
   const currentResult = results?.find(
@@ -90,6 +94,19 @@ export default function AnalyzerPage() {
     currentResult && cheapestResult
       ? currentResult.totalCost - cheapestResult.totalCost
       : 0;
+
+  const baselineCost =
+    currentResult?.totalCost ?? cheapestResult?.totalCost ?? 0;
+
+  const optimization = results
+    ? calculateOptimization({
+        baselineMonthlyCost: baselineCost,
+        cachingPercent,
+        batchingPercent,
+        routingPercent,
+        committedDiscountPercent,
+      })
+    : null;
 
   return (
     <main className="min-h-screen bg-[#080D12] px-6 py-12 text-white">
@@ -228,7 +245,7 @@ export default function AnalyzerPage() {
                   RECOMMENDATION · {recommendation.priority.toUpperCase()} PRIORITY
                 </p>
 
-                <h3 className="mt-3 text-2xl font-bold text-white">
+                <h3 className="mt-3 text-2xl font-bold">
                   {recommendation.recommendedModel ?? "More data required"}
                 </h3>
 
@@ -290,13 +307,123 @@ export default function AnalyzerPage() {
                 <p className="text-sm text-emerald-300">
                   Lowest estimated cost: {cheapestResult.name}
                 </p>
-                <p className="mt-2 text-3xl font-bold text-white">
+                <p className="mt-2 text-3xl font-bold">
                   ${savings.toFixed(2)} savings/month
                 </p>
                 <p className="mt-2 text-sm text-gray-400">
                   Estimated difference compared with your selected model.
                   This comparison considers price only, not model quality or
                   latency.
+                </p>
+              </div>
+            )}
+
+            {optimization && (
+              <div className="space-y-6 rounded-2xl border border-emerald-400/30 bg-[#101820] p-6">
+                <div>
+                  <p className="text-sm font-semibold uppercase tracking-widest text-emerald-400">
+                    Optimization simulator
+                  </p>
+                  <h2 className="mt-2 text-2xl font-bold">
+                    Reduce your AI API costs
+                  </h2>
+                  <p className="mt-2 text-sm text-gray-400">
+                    Adjust the assumptions below to estimate potential savings.
+                  </p>
+                </div>
+
+                {[
+                  {
+                    label: "Caching",
+                    description: "Reuse responses for repeated prompts.",
+                    value: cachingPercent,
+                    setter: setCachingPercent,
+                  },
+                  {
+                    label: "Batching",
+                    description: "Group eligible requests for batch processing.",
+                    value: batchingPercent,
+                    setter: setBatchingPercent,
+                  },
+                  {
+                    label: "Model routing",
+                    description: "Route simpler tasks to lower-cost models.",
+                    value: routingPercent,
+                    setter: setRoutingPercent,
+                  },
+                  {
+                    label: "Committed capacity",
+                    description: "Assume a discount from a usage commitment.",
+                    value: committedDiscountPercent,
+                    setter: setCommittedDiscountPercent,
+                  },
+                ].map((strategy) => (
+                  <div key={strategy.label}>
+                    <div className="mb-2 flex items-center justify-between">
+                      <label className="font-medium">
+                        {strategy.label}
+                      </label>
+                      <span className="font-semibold text-emerald-400">
+                        {strategy.value}%
+                      </span>
+                    </div>
+
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      step="1"
+                      value={strategy.value}
+                      onChange={(e) =>
+                        strategy.setter(Number(e.target.value))
+                      }
+                      className="w-full accent-emerald-400"
+                    />
+
+                    <p className="mt-1 text-xs text-gray-400">
+                      {strategy.description}
+                    </p>
+                  </div>
+                ))}
+
+                <div className="rounded-xl bg-[#080D12] p-5">
+                  <p className="text-sm text-gray-400">
+                    Baseline monthly cost
+                  </p>
+                  <p className="mt-1 text-xl font-semibold">
+                    ${optimization.baselineCost.toFixed(2)}
+                  </p>
+
+                  <div className="my-4 border-t border-white/10" />
+
+                  <p className="text-sm text-gray-400">
+                    Estimated monthly savings
+                  </p>
+                  <p className="mt-1 text-3xl font-bold text-emerald-400">
+                    ${optimization.totalSavings.toFixed(2)}
+                  </p>
+
+                  <p className="mt-2 text-sm text-gray-400">
+                    {optimization.savingsPercent.toFixed(1)}% estimated
+                    reduction
+                  </p>
+
+                  <div className="my-4 border-t border-white/10" />
+
+                  <p className="text-sm text-gray-400">
+                    Optimized monthly cost
+                  </p>
+                  <p className="mt-1 text-3xl font-bold">
+                    ${optimization.optimizedCost.toFixed(2)}
+                  </p>
+                </div>
+
+                <p className="text-xs text-gray-500">
+                  These are user-defined assumptions, not guaranteed savings.
+                  Actual results depend on workload characteristics, provider
+                  eligibility, pricing terms and implementation.
+                  Discounts are applied sequentially to avoid simply adding
+                  overlapping percentages.
                 </p>
               </div>
             )}
