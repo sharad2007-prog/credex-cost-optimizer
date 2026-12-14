@@ -12,6 +12,13 @@ import { calculateOptimization } from "@/lib/optimization-engine";
 
 type Priority = "cost" | "balanced" | "quality" | "speed";
 
+type CostResult = {
+  name: string;
+  totalCost: number;
+  inputCost: number;
+  outputCost: number;
+};
+
 export default function AnalyzerPage() {
   const [useCase, setUseCase] = useState("");
   const [requests, setRequests] = useState("100000");
@@ -26,20 +33,15 @@ export default function AnalyzerPage() {
   const [committedDiscountPercent, setCommittedDiscountPercent] =
     useState(10);
 
-  const [results, setResults] = useState<
-    {
-      name: string;
-      totalCost: number;
-      inputCost: number;
-      outputCost: number;
-    }[] | null
-  >(null);
+  const [results, setResults] = useState<CostResult[] | null>(null);
 
   const [recommendation, setRecommendation] = useState<{
     recommendedModel: string | null;
     reason: string;
     priority: Priority;
   } | null>(null);
+
+  const [shareUrl, setShareUrl] = useState("");
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -78,6 +80,7 @@ export default function AnalyzerPage() {
 
     setResults(calculatedResults);
     setRecommendation(getRecommendation(priority, calculatedResults));
+    setShareUrl("");
   }
 
   const currentResult = results?.find(
@@ -107,6 +110,47 @@ export default function AnalyzerPage() {
         committedDiscountPercent,
       })
     : null;
+
+  function handleGenerateReport() {
+    if (!optimization || !results) return;
+
+    const reportData = {
+      model: currentResult?.name ?? cheapestResult?.name ?? "Not specified",
+      useCase,
+      requests: Number(requests),
+      inputTokens: Number(inputTokens),
+      outputTokens: Number(outputTokens),
+      priority,
+      baselineCost: optimization.baselineCost,
+      totalSavings: optimization.totalSavings,
+      optimizedCost: optimization.optimizedCost,
+      savingsPercent: optimization.savingsPercent,
+      cachingPercent,
+      batchingPercent,
+      routingPercent,
+      committedDiscountPercent,
+      generatedAt: new Date().toISOString(),
+    };
+
+    const reportId = crypto.randomUUID().slice(0, 8);
+
+    const params = new URLSearchParams({
+      data: JSON.stringify(reportData),
+    });
+
+    const url = `${window.location.origin}/report/${reportId}?${params.toString()}`;
+
+    setShareUrl(url);
+  }
+
+  async function handleCopyReport() {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      alert("Report link copied!");
+    } catch {
+      alert("Unable to copy automatically. Please copy the link manually.");
+    }
+  }
 
   return (
     <main className="min-h-screen bg-[#080D12] px-6 py-12 text-white">
@@ -421,10 +465,43 @@ export default function AnalyzerPage() {
                 <p className="text-xs text-gray-500">
                   These are user-defined assumptions, not guaranteed savings.
                   Actual results depend on workload characteristics, provider
-                  eligibility, pricing terms and implementation.
-                  Discounts are applied sequentially to avoid simply adding
-                  overlapping percentages.
+                  eligibility, pricing terms and implementation. Discounts are
+                  applied sequentially to avoid simply adding overlapping
+                  percentages.
                 </p>
+
+                <button
+                  type="button"
+                  onClick={handleGenerateReport}
+                  className="w-full rounded-lg bg-emerald-400 py-4 font-bold text-[#080D12] hover:bg-emerald-300"
+                >
+                  Generate shareable report →
+                </button>
+
+                {shareUrl && (
+                  <div className="break-all rounded-xl border border-emerald-400/30 p-4">
+                    <p className="mb-2 text-sm text-emerald-400">
+                      Your report is ready!
+                    </p>
+
+                    <a
+                      href={shareUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm text-white underline"
+                    >
+                      {shareUrl}
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={handleCopyReport}
+                      className="mt-3 block rounded-lg border border-white/20 px-4 py-2 text-sm"
+                    >
+                      Copy report link
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </section>
