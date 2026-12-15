@@ -21,7 +21,7 @@ export default function Home() {
         </div>
 
         <a
-          href="#how-it-works"
+          href="/analyzer"
           className="rounded-lg bg-emerald-400 px-5 py-3 text-sm font-semibold text-black hover:bg-emerald-300"
         >
           Get started →
@@ -47,7 +47,7 @@ export default function Home() {
 
         <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
           <a
-            href="#how-it-works"
+            href="/analyzer"
             className="rounded-lg bg-emerald-400 px-8 py-4 font-semibold text-black hover:bg-emerald-300"
           >
             Analyze my AI spending →
@@ -155,13 +155,18 @@ export default function Home() {
           Ready to optimize your AI costs?
         </h2>
         <p className="mt-5 text-gray-400">
-          Your next step towards smarter AI infrastructure.
+          Analyze your workload and discover potential savings.
         </p>
-        <p className="mt-8 text-sm text-emerald-400">
-          Workload analyzer coming next.
-        </p>
+
+        <a
+          href="/analyzer"
+          className="mt-8 inline-block rounded-lg bg-emerald-400 px-8 py-4 font-semibold text-black hover:bg-emerald-300"
+        >
+          Start analyzing your AI workload →
+        </a>
       </section>
 
+      {/* Footer */}
       <footer
         id="about"
         className="border-t border-gray-800 px-6 py-8 text-center text-sm text-gray-500"
