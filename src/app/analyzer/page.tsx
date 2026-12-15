@@ -19,6 +19,13 @@ type CostResult = {
   outputCost: number;
 };
 
+type ParsedWorkload = {
+  useCase: string;
+  monthlyRequests: number;
+  avgInputTokens: number;
+  avgOutputTokens: number;
+};
+
 export default function AnalyzerPage() {
   const [useCase, setUseCase] = useState("");
   const [requests, setRequests] = useState("100000");
@@ -26,6 +33,12 @@ export default function AnalyzerPage() {
   const [outputTokens, setOutputTokens] = useState("500");
   const [currentModel, setCurrentModel] = useState("gpt-4o");
   const [priority, setPriority] = useState<Priority>("balanced");
+
+  // Gemini AI workload intake
+  const [workloadDescription, setWorkloadDescription] = useState("");
+  const [isParsing, setIsParsing] = useState(false);
+  const [parseError, setParseError] = useState("");
+  const [parseMessage, setParseMessage] = useState("");
 
   const [cachingPercent, setCachingPercent] = useState(10);
   const [batchingPercent, setBatchingPercent] = useState(5);
@@ -43,6 +56,80 @@ export default function AnalyzerPage() {
 
   const [shareUrl, setShareUrl] = useState("");
 
+  async function handleParseWorkload() {
+    setParseError("");
+    setParseMessage("");
+
+    if (workloadDescription.trim().length < 10) {
+      setParseError("Please describe your workload using at least 10 characters.");
+      return;
+    }
+
+    setIsParsing(true);
+
+    try {
+      const response = await fetch("/api/parse-workload", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          description: workloadDescription.trim(),
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.error || "Unable to extract workload details."
+        );
+      }
+
+      const data = result.data as ParsedWorkload;
+
+      // Populate the existing manual input fields.
+      setUseCase(data.useCase);
+      setRequests(
+        data.monthlyRequests > 0
+          ? String(data.monthlyRequests)
+          : ""
+      );
+      setInputTokens(
+        data.avgInputTokens > 0
+          ? String(data.avgInputTokens)
+          : ""
+      );
+      setOutputTokens(
+        data.avgOutputTokens > 0
+          ? String(data.avgOutputTokens)
+          : ""
+      );
+
+      setResults(null);
+      setRecommendation(null);
+      setShareUrl("");
+
+      if (result.missingFields?.length > 0) {
+        setParseMessage(
+          "Some numerical details were missing. Please complete the highlighted information manually."
+        );
+      } else {
+        setParseMessage(
+          "Workload extracted successfully! Review the values below before analyzing."
+        );
+      }
+    } catch (error) {
+      setParseError(
+        error instanceof Error
+          ? error.message
+          : "Unable to parse workload. Please enter details manually."
+      );
+    } finally {
+      setIsParsing(false);
+    }
+  }
+
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
@@ -59,6 +146,11 @@ export default function AnalyzerPage() {
       avgOutput <= 0
     ) {
       alert("Please enter valid positive whole numbers.");
+      return;
+    }
+
+    if (!useCase.trim()) {
+      alert("Please describe what you are building.");
       return;
     }
 
@@ -173,14 +265,77 @@ export default function AnalyzerPage() {
           </p>
         </div>
 
+        {/* AI workload intake */}
+        <section className="mt-10 space-y-4 rounded-2xl border border-emerald-400/30 bg-[#101820] p-8">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-widest text-emerald-400">
+              AI-powered workload intake
+            </p>
+
+            <h2 className="mt-2 text-xl font-bold">
+              Describe your workload in plain English
+            </h2>
+
+            <p className="mt-2 text-sm text-gray-400">
+              Gemini AI will extract your use case, monthly requests,
+              input tokens and output tokens.
+            </p>
+          </div>
+
+          <textarea
+            value={workloadDescription}
+            onChange={(e) => {
+              setWorkloadDescription(e.target.value);
+              setParseError("");
+              setParseMessage("");
+            }}
+            maxLength={2000}
+            rows={4}
+            placeholder="Example: I handle 50,000 API requests monthly, with 1,000 input tokens and 500 output tokens per request for a customer support chatbot."
+            className="w-full rounded-lg border border-white/10 bg-[#080D12] p-4 outline-none focus:border-emerald-400"
+          />
+
+          <div className="flex justify-between text-xs text-gray-500">
+            <span>Maximum 2,000 characters</span>
+            <span>{workloadDescription.length}/2000</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleParseWorkload}
+            disabled={isParsing}
+            className="w-full rounded-lg bg-emerald-400 py-3 font-bold text-[#080D12] transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isParsing ? "Extracting workload..." : "Extract with AI →"}
+          </button>
+
+          {parseError && (
+            <p role="alert" className="text-sm text-red-400">
+              {parseError}
+            </p>
+          )}
+
+          {parseMessage && (
+            <p role="status" className="text-sm text-emerald-400">
+              {parseMessage}
+            </p>
+          )}
+        </section>
+
+        {/* Manual form and cost analysis */}
         <form
           onSubmit={handleSubmit}
-          className="mt-10 space-y-7 rounded-2xl border border-white/10 bg-[#101820] p-8"
+          className="mt-8 space-y-7 rounded-2xl border border-white/10 bg-[#101820] p-8"
         >
           <div>
+            <h2 className="mb-5 text-xl font-bold">
+              Review your workload details
+            </h2>
+
             <label className="mb-2 block text-sm text-gray-300">
               What are you building?
             </label>
+
             <textarea
               required
               value={useCase}
@@ -195,6 +350,7 @@ export default function AnalyzerPage() {
             <label className="mb-2 block text-sm text-gray-300">
               Monthly API requests
             </label>
+
             <input
               type="number"
               min="1"
@@ -211,6 +367,7 @@ export default function AnalyzerPage() {
               <label className="mb-2 block text-sm text-gray-300">
                 Average input tokens per request
               </label>
+
               <input
                 type="number"
                 min="1"
@@ -226,6 +383,7 @@ export default function AnalyzerPage() {
               <label className="mb-2 block text-sm text-gray-300">
                 Average output tokens per request
               </label>
+
               <input
                 type="number"
                 min="1"
@@ -242,6 +400,7 @@ export default function AnalyzerPage() {
             <label className="mb-2 block text-sm text-gray-300">
               Current AI model
             </label>
+
             <select
               value={currentModel}
               onChange={(e) => setCurrentModel(e.target.value)}
@@ -259,6 +418,7 @@ export default function AnalyzerPage() {
             <label className="mb-2 block text-sm text-gray-300">
               What matters most to you?
             </label>
+
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value as Priority)}
@@ -304,9 +464,11 @@ export default function AnalyzerPage() {
                 <p className="text-sm text-gray-400">
                   Estimated monthly cost with your current model
                 </p>
+
                 <p className="mt-2 text-4xl font-bold text-emerald-400">
                   ${currentResult.totalCost.toFixed(2)}
                 </p>
+
                 <p className="mt-3 text-sm text-gray-400">
                   Input: ${currentResult.inputCost.toFixed(2)} · Output: $
                   {currentResult.outputCost.toFixed(2)}
@@ -334,11 +496,13 @@ export default function AnalyzerPage() {
                   >
                     <div>
                       <p className="font-medium">{result.name}</p>
+
                       <p className="text-xs text-gray-400">
                         Input ${result.inputCost.toFixed(2)} · Output $
                         {result.outputCost.toFixed(2)}
                       </p>
                     </div>
+
                     <p className="font-semibold text-emerald-400">
                       ${result.totalCost.toFixed(2)}
                     </p>
@@ -351,9 +515,11 @@ export default function AnalyzerPage() {
                 <p className="text-sm text-emerald-300">
                   Lowest estimated cost: {cheapestResult.name}
                 </p>
+
                 <p className="mt-2 text-3xl font-bold">
                   ${savings.toFixed(2)} savings/month
                 </p>
+
                 <p className="mt-2 text-sm text-gray-400">
                   Estimated difference compared with your selected model.
                   This comparison considers price only, not model quality or
@@ -368,9 +534,11 @@ export default function AnalyzerPage() {
                   <p className="text-sm font-semibold uppercase tracking-widest text-emerald-400">
                     Optimization simulator
                   </p>
+
                   <h2 className="mt-2 text-2xl font-bold">
                     Reduce your AI API costs
                   </h2>
+
                   <p className="mt-2 text-sm text-gray-400">
                     Adjust the assumptions below to estimate potential savings.
                   </p>
@@ -407,6 +575,7 @@ export default function AnalyzerPage() {
                       <label className="font-medium">
                         {strategy.label}
                       </label>
+
                       <span className="font-semibold text-emerald-400">
                         {strategy.value}%
                       </span>
@@ -434,6 +603,7 @@ export default function AnalyzerPage() {
                   <p className="text-sm text-gray-400">
                     Baseline monthly cost
                   </p>
+
                   <p className="mt-1 text-xl font-semibold">
                     ${optimization.baselineCost.toFixed(2)}
                   </p>
@@ -443,6 +613,7 @@ export default function AnalyzerPage() {
                   <p className="text-sm text-gray-400">
                     Estimated monthly savings
                   </p>
+
                   <p className="mt-1 text-3xl font-bold text-emerald-400">
                     ${optimization.totalSavings.toFixed(2)}
                   </p>
@@ -457,6 +628,7 @@ export default function AnalyzerPage() {
                   <p className="text-sm text-gray-400">
                     Optimized monthly cost
                   </p>
+
                   <p className="mt-1 text-3xl font-bold">
                     ${optimization.optimizedCost.toFixed(2)}
                   </p>
