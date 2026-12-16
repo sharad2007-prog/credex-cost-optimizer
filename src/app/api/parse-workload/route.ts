@@ -2,6 +2,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { validateParsedWorkload } from "@/lib/workload-validation";
+import { reserveLlmRequest } from "@/lib/llm-guard";
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
@@ -33,6 +34,26 @@ export async function POST(request: Request) {
       );
     }
 
+    const forwardedFor = request.headers.get("x-real-ip") ??
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      "unknown";
+    const guard = await reserveLlmRequest(forwardedFor);
+
+    if (!guard.allowed) {
+      const message =
+        guard.reason === "rate_limit"
+          ? "Too many AI extraction requests. Please wait before trying again."
+          : guard.reason === "daily_cap"
+            ? "The daily AI usage allowance has been reached. Please use the manual form or try again tomorrow."
+            : guard.reason === "not_configured"
+              ? "AI extraction is temporarily unavailable because usage protection has not been configured. You can still use the manual form."
+              : "AI extraction is temporarily unavailable because the usage protection service could not be reached. Please use the manual form.";
+      return NextResponse.json(
+        { error: message },
+        { status: guard.reason === "rate_limit" ? 429 : 503 }
+      );
+    }
+
     const response = await ai.models.generateContent({
       model: "gemini-3.5-flash-lite",
       contents: `
@@ -55,6 +76,7 @@ User description:
 ${description.trim()}
       `,
       config: {
+        maxOutputTokens: 256,
         responseMimeType: "application/json",
         responseJsonSchema: {
           type: "object",
