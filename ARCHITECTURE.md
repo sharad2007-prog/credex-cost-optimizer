@@ -263,7 +263,24 @@ Current test coverage includes:
 
 The application has also passed TypeScript checks, ESLint, and a production build in the development environment.
 
-## 12. Known Limitations
+## 12. AI Abuse Protection and Cost Guard
+
+The plain-English intake endpoint uses a shared Upstash Redis database so limits work across serverless instances.
+
+Before calling Gemini, the server atomically:
+- Limits each IP hash to 10 requests per rolling one-hour key.
+- Reserves 5 cents from a UTC-day budget of $5.
+- Rejects requests when the hourly limit or daily reservation budget is reached.
+- Fails closed when Redis credentials are missing or Redis cannot be reached.
+
+The endpoint caps the description at 2,000 characters and Gemini output at 256 tokens. Each accepted request consumes its reservation even if the provider call fails; this is deliberately conservative and prevents retries from bypassing the budget. The guard is a request-reservation ceiling rather than a live provider invoice meter. The current reservation assumes the bounded Gemini extraction call costs less than $0.05; re-check provider pricing and the input/output limits before changing the model.
+
+Required server-only environment variables:
+- `UPSTASH_REDIS_REST_URL`
+- `UPSTASH_REDIS_REST_TOKEN`
+- `GEMINI_API_KEY`
+
+## 13. Known Limitations
 
 - Model pricing requires regular verification.
 - Quality and latency benchmarks are not yet integrated.
@@ -272,13 +289,13 @@ The application has also passed TypeScript checks, ESLint, and a production buil
 - Gemini extraction depends on API availability and a valid API key.
 - Automated deployment and production monitoring require further implementation.
 
-## 13. Future Architecture Improvements
+## 14. Future Architecture Improvements
 
 - Add persistent report storage.
 - Integrate provider usage data.
 - Introduce real model performance benchmarks.
 - Add provider-side optimization integrations.
-- Implement rate limiting and stronger API abuse protection.
+- Extend abuse protection with monitoring and alerts; the current AI endpoint already uses a shared Redis-backed request and daily reservation guard.
 - Add automated CI/CD and production monitoring.
 
 ---
