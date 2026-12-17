@@ -22,11 +22,20 @@ type CostResult = {
 };
 
 type ParsedWorkload = {
+  name: string;
   useCase: string;
   monthlyRequests: number;
   avgInputTokens: number;
   avgOutputTokens: number;
+  taskType: string;
+  qualityRequirement: string;
+  modelHint: string;
+  repeatedPrefixShare: number;
+  batchEligibleShare: number;
+  inferredFields: string[];
 };
+
+type ParsedWorkloads = { workloads: ParsedWorkload[] };
 
 type WorkloadLine = {
   id: string;
@@ -261,39 +270,44 @@ export default function AnalyzerPage() {
         );
       }
 
-      const data = result.data as ParsedWorkload;
+      const data = result.data as ParsedWorkloads;
+      const [primary, ...additional] = data.workloads;
 
-      // Populate the existing manual input fields.
-      setUseCase(data.useCase);
-      setRequests(
-        data.monthlyRequests > 0
-          ? String(data.monthlyRequests)
-          : ""
-      );
-      setInputTokens(
-        data.avgInputTokens > 0
-          ? String(data.avgInputTokens)
-          : ""
-      );
-      setOutputTokens(
-        data.avgOutputTokens > 0
-          ? String(data.avgOutputTokens)
-          : ""
-      );
+      // Populate the primary manual form and add remaining extracted lines
+      // to the existing editable multi-workload editor.
+      setUseCase(primary.useCase);
+      setRequests(primary.monthlyRequests > 0 ? String(primary.monthlyRequests) : "");
+      setInputTokens(primary.avgInputTokens > 0 ? String(primary.avgInputTokens) : "");
+      setOutputTokens(primary.avgOutputTokens > 0 ? String(primary.avgOutputTokens) : "");
+      setWorkloadLines(additional.map((line, index) => ({
+        id: crypto.randomUUID(),
+        name: line.name || line.useCase || `Workload ${index + 2}`,
+        modelId: selectableModelPricing.some((model) => model.name.toLowerCase() === line.modelHint.toLowerCase())
+          ? selectableModelPricing.find((model) => model.name.toLowerCase() === line.modelHint.toLowerCase())!.id
+          : "gpt-6-2-sol",
+        requests: line.monthlyRequests > 0 ? String(line.monthlyRequests) : "",
+        inputTokens: line.avgInputTokens > 0 ? String(line.avgInputTokens) : "",
+        outputTokens: line.avgOutputTokens > 0 ? String(line.avgOutputTokens) : "",
+        taskType: line.taskType,
+        qualityRequirement: line.qualityRequirement,
+        repeatedPrefixShare: String(line.repeatedPrefixShare),
+        batchEligibleShare: String(line.batchEligibleShare),
+      })));
 
       setResults(null);
       setRecommendation(null);
+      setMultiLineResult(null);
       setShareUrl("");
 
-      if (result.missingFields?.length > 0) {
-        setParseMessage(
-          "Some numerical details were missing. Please complete the highlighted information manually."
-        );
-      } else {
-        setParseMessage(
-          "Workload extracted successfully! Review the values below before analyzing."
-        );
-      }
+      const inferred = [...new Set(data.workloads.flatMap((line) => line.inferredFields))];
+      const modelHints = data.workloads.filter((line) => line.modelHint).map((line) => line.modelHint);
+      const fallbackNote = inferred.length
+        ? ` Missing or defaulted fields to verify: ${inferred.join(", ")}.`
+        : "";
+      const modelNote = modelHints.length ? ` Model hints found: ${modelHints.join(", ")}.` : " No model was assumed where none was named.";
+      setParseMessage(
+        `Extracted ${data.workloads.length} workload(s). Review and edit every populated value before calculating.${fallbackNote}${modelNote} The primary workload uses the main form; additional workloads are editable below.`
+      );
     } catch (error) {
       setParseError(
         error instanceof Error
