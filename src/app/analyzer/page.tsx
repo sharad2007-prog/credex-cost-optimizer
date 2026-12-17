@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { leadStatusMessage } from "@/lib/confirmation-email";
 import {
   modelPricing,
   calculateMonthlyCost,
@@ -403,11 +404,7 @@ export default function AnalyzerPage() {
       if (!response.ok || !result.success) {
         throw new Error(result.error || "Unable to save your details. Please try again.");
       }
-      setLeadStatus(
-        result.emailSent
-          ? "Your details are saved. A confirmation email is on its way."
-          : "Your details are saved. Email confirmation is not configured yet."
-      );
+      setLeadStatus(leadStatusMessage(result));
       setLeadEmail("");
       setLeadCompany("");
       setLeadRole("");
