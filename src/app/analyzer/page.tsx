@@ -6,6 +6,7 @@ import Link from "next/link";
 import { leadStatusMessage } from "@/lib/confirmation-email";
 import {
   modelPricing,
+  selectableModelPricing,
   calculateMonthlyCost,
   calculateProviderAwareSavings,
 } from "@/lib/cost-engine";
@@ -150,7 +151,7 @@ export default function AnalyzerPage() {
         batchingSupported: providerSavings.batchingSupported,
       };
     });
-    const comparison = modelPricing.map((model) => ({
+    const comparison = selectableModelPricing.map((model) => ({
       name: model.name,
       totalCost: allLines.reduce((sum, line) => sum + calculateMonthlyCost(Number(line.requests), Number(line.inputTokens), Number(line.outputTokens), model).totalCost, 0),
     })).sort((a, b) => a.totalCost - b.totalCost);
@@ -174,7 +175,7 @@ export default function AnalyzerPage() {
           if (typeof draft.requests === "string") setRequests(draft.requests);
           if (typeof draft.inputTokens === "string") setInputTokens(draft.inputTokens);
           if (typeof draft.outputTokens === "string") setOutputTokens(draft.outputTokens);
-          if (typeof draft.currentModel === "string") setCurrentModel(draft.currentModel);
+          if (typeof draft.currentModel === "string" && selectableModelPricing.some((model) => model.id === draft.currentModel)) setCurrentModel(draft.currentModel);
           if (typeof draft.priority === "string" && ["cost", "balanced", "quality", "speed"].includes(draft.priority)) {
             setPriority(draft.priority as Priority);
           }
@@ -329,7 +330,7 @@ export default function AnalyzerPage() {
       return;
     }
 
-    const calculatedResults = modelPricing.map((model) => {
+    const calculatedResults = selectableModelPricing.map((model) => {
       const cost = calculateMonthlyCost(
         monthlyRequests,
         avgInput,
@@ -550,7 +551,7 @@ export default function AnalyzerPage() {
               </label>
               <label className="block text-sm text-gray-300">Current model
                 <select value={line.modelId} onChange={(e) => updateWorkloadLine(line.id, "modelId", e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#080D12] p-3">
-                  {modelPricing.map((model) => <option key={model.id} value={model.id}>{model.provider} — {model.name} ({model.tier})</option>)}
+                  {selectableModelPricing.map((model) => <option key={model.id} value={model.id}>{model.provider} — {model.name} ({model.tier})</option>)}
                 </select>
               </label>
               <div className="grid gap-4 sm:grid-cols-3">
@@ -684,7 +685,7 @@ export default function AnalyzerPage() {
               onChange={(e) => setCurrentModel(e.target.value)}
               className="w-full rounded-lg border border-white/10 bg-[#080D12] p-3 outline-none focus:border-emerald-400"
             >
-              {modelPricing.map((model) => (
+              {selectableModelPricing.map((model) => (
                 <option key={model.id} value={model.id}>
                   {model.provider} — {model.name} ({model.tier})
                 </option>
