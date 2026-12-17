@@ -1,6 +1,6 @@
 # Pricing Sources
 
-Last checked: **2026-12-17**. Prices are USD per 1 million tokens unless otherwise stated. These are reference list prices, not guaranteed invoice totals. Confirm model IDs, region, context length, discounts, and billing mode with the provider before making a purchasing decision.
+Last checked: **2026-12-17**. Prices are USD per 1 million tokens unless otherwise stated. These are reference list prices, not guaranteed invoice totals. Confirm model IDs, region, context length, discounts, caching/batch eligibility, and billing mode with the provider before making a purchasing decision.
 
 ## Configured catalogue and source checks
 
@@ -12,9 +12,9 @@ Last checked: **2026-12-17**. Prices are USD per 1 million tokens unless otherwi
 | Anthropic | Claude Fable 5.2 | Flagship | $8.00 | $40.00 | Standard base rates | https://platform.claude.com/docs/en/about-claude/pricing |
 | Anthropic | Claude Sonnet 5.5 | Mid-tier | $2.00 | $10.00 | Standard base rates | https://platform.claude.com/docs/en/about-claude/pricing |
 | Anthropic | Claude Haiku 5.5 | Smallest | $0.05 | $0.25 | Prompts up to 100K tokens; higher rates apply above 100K | https://platform.claude.com/docs/en/about-claude/pricing |
-| Google Gemini | Gemini 4 Argon | Flagship | $4.00 | $20.00 | Configured catalogue entry; exact model SKU/rate should be re-confirmed on Google's pricing page | https://ai.google.dev/gemini-api/docs/pricing |
+| Google Gemini | Gemini 4 Carbon | Flagship | $4.00 | $20.00 | Current model; replaces Gemini 4 Argon, retired 2026-12-15 | https://ai.google.dev/gemini-api/docs/pricing |
 | Google Gemini | Gemini 3.8 Flash | Mid-tier | $0.75 | $3.75 | Promotional rate through 2026-12-31; listed rate becomes $1.50/$7.50 from 2027-01-01 | https://ai.google.dev/gemini-api/docs/pricing |
-| Google Gemini | Gemini 3.1 Flash-Lite | Smallest | $0.25 | $1.50 | Standard text rates | https://ai.google.dev/gemini-api/docs/pricing |
+| Google Gemini | Gemini 3.5 Flash-Lite | Smallest | $0.30 | $2.50 | Standard text rates; cached input and multimodal rates differ | https://ai.google.dev/gemini-api/docs/pricing |
 | Mistral | Mistral Large 4 | Flagship | $0.70 | $2.10 | Standard | https://docs.mistral.ai/inference/pricing |
 | Mistral | Mistral Small 4 | Mid-tier | $0.15 | $0.60 | Standard | https://docs.mistral.ai/inference/pricing |
 | Mistral | Ministral 3 (3B) | Smallest | $0.10 | $0.10 | Standard | https://docs.mistral.ai/inference/pricing |
@@ -23,15 +23,16 @@ Last checked: **2026-12-17**. Prices are USD per 1 million tokens unless otherwi
 | DeepSeek | DeepSeek V4.1 Flash cache-hit reference | Price reference only | $0.006 | $1.20 | Cache-hit input rate; not a separate model or ordinary input rate | https://api-docs.deepseek.com/quick_start/pricing/ |
 | Groq | GPT-OSS 120B (hosted) | Flagship | $0.33 | $0.71 | Hosted Groq API | https://console.groq.com/docs/models |
 | Groq | Qwen 3.8 27B (hosted) | Mid-tier | $0.80 | $4.00 | Hosted Groq API | https://console.groq.com/docs/models |
-| Groq | GPT-OSS 20B (hosted) | Smallest | $0.17 | $0.36 | Hosted Groq API; corrected from the older $0.075/$0.30 figure | https://console.groq.com/docs/models |
+| Groq | GPT-OSS 20B (hosted) | Smallest | $0.17 | $0.36 | Hosted Groq API | https://console.groq.com/docs/models |
 
 ## Pricing corrections and interpretation
 
-- **Anthropic Haiku 5.5:** the official base rate for prompts up to 100K tokens is $0.05 input and $0.25 output per million tokens. The higher prompt-length tier is $0.25/$1.25. Do not use the older $0.10/$0.50 figure.
-- **DeepSeek:** peak cache-miss rates are $0.30/$1.20 for Flash and $1.32/$3.96 for V4 Pro. Cache-hit input rates are separately listed by DeepSeek; the cache-hit row is not a separate model. DeepSeek's current Flash API alias is `deepseek-flash`; legacy V4.1 Flash names may route to the current Flash model.
+- **Gemini 4:** Google’s current pricing page identifies Gemini 4 Carbon at $4/$20 per million standard input/output tokens. Gemini 4 Argon is no longer the active catalogue entry; it was retired on 2026-12-15. The application now lists Carbon.
+- **Gemini 3.5 Flash-Lite:** the official page lists $0.30 input and $2.50 output per million standard text tokens. The previous catalogue entry was corrected from Gemini 3.1 Flash-Lite to Gemini 3.5 Flash-Lite.
+- **Anthropic Haiku 5.5:** the official base rate for prompts up to 100K tokens is $0.05 input and $0.25 output per million tokens. The higher prompt-length tier is $0.25/$1.25.
+- **DeepSeek:** peak cache-miss rates are $0.30/$1.20 for Flash and $1.32/$3.96 for V4 Pro. Cache-hit input rates are separately listed by DeepSeek; the cache-hit row is not a separate model. DeepSeek's current Flash API alias is `deepseek-flash`; time-of-day pricing means the simple base calculator may overstate or understate actual cost.
 - **Gemini 3.8 Flash:** the promotional $0.75/$3.75 rate ends on 2026-12-31. The announced rate from 2027-01-01 is $1.50/$7.50. Re-check immediately after the change date.
 - **Groq GPT-OSS 20B:** the current model catalogue lists $0.17/$0.36 per million tokens. The older $0.075/$0.30 values should not be reused.
-- **Mistral:** the official pricing page lists Mistral Large 4 at $0.70/$2.10, Mistral Small 4 at $0.15/$0.60, and Ministral 3 (3B) at $0.10/$0.10.
 - The tier labels in this table describe the project's configured comparison buckets; they are not provider-certified quality rankings.
 - The catalogue is a snapshot. Prices and model availability can change, and provider pricing pages may distinguish region, prompt length, caching, batch, priority, or other modes.
 

@@ -25,9 +25,9 @@ export const modelPricing: ModelPricing[] = [
   { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5", provider: "Anthropic", tier: "mid-tier", inputPrice: 2, outputPrice: 10, sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing", lastVerified: checked },
   { id: "claude-haiku-5-5", name: "Claude Haiku 5.5", provider: "Anthropic", tier: "smallest", inputPrice: 0.05, outputPrice: 0.25, sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing", lastVerified: checked, pricingNote: "Base rate for prompts up to 100K tokens; higher rates apply above 100K tokens." },
 
-  { id: "gemini-4-argon", name: "Gemini 4 Argon", provider: "Google Gemini", tier: "flagship", inputPrice: 4, outputPrice: 20, sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing", lastVerified: checked },
+  { id: "gemini-4-carbon", name: "Gemini 4 Carbon", provider: "Google Gemini", tier: "flagship", inputPrice: 4, outputPrice: 20, sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing", lastVerified: checked, pricingNote: "Replaces Gemini 4 Argon, retired on 2026-12-15." },
   { id: "gemini-3-8-flash", name: "Gemini 3.8 Flash", provider: "Google Gemini", tier: "mid-tier", inputPrice: 0.75, outputPrice: 3.75, sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing", lastVerified: checked, pricingNote: "Promotional rate through 2026-12-31; listed rate changes from 2027-01-01." },
-  { id: "gemini-3-1-flash-lite", name: "Gemini 3.1 Flash-Lite", provider: "Google Gemini", tier: "smallest", inputPrice: 0.25, outputPrice: 1.5, sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing", lastVerified: checked },
+  { id: "gemini-3-5-flash-lite", name: "Gemini 3.5 Flash-Lite", provider: "Google Gemini", tier: "smallest", inputPrice: 0.3, outputPrice: 2.5, sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing", lastVerified: checked, pricingNote: "Standard text input/output rates; multimodal and caching rates differ." },
 
   { id: "mistral-large-4", name: "Mistral Large 4", provider: "Mistral", tier: "flagship", inputPrice: 0.7, outputPrice: 2.1, sourceUrl: "https://docs.mistral.ai/inference/pricing", lastVerified: checked },
   { id: "mistral-small-4", name: "Mistral Small 4", provider: "Mistral", tier: "mid-tier", inputPrice: 0.15, outputPrice: 0.6, sourceUrl: "https://docs.mistral.ai/inference/pricing", lastVerified: checked },
