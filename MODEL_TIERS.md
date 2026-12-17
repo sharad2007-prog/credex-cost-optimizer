@@ -1,73 +1,74 @@
-# TokenWise — Model Tiers
+# TokenWise — Model Tiers and Task Guidance
 
-## 1. Overview
+## 1. Purpose and scope
 
-TokenWise compares language models based on their configured API pricing.
+TokenWise groups its configured model catalogue into **flagship**, **mid-tier**, and **smallest** price/positioning buckets. These are practical comparison labels, not provider-certified quality levels. A lower-priced model is not automatically suitable for every task, and a flagship label is not proof that a model will perform best on a particular prompt.
 
-The goal is to help developers understand the cost differences between models before selecting one for their workload.
+The application compares estimated token costs. It does not currently run a standardized quality benchmark or collect live latency measurements. Therefore, the guidance below is a starting point for a user's own evaluation, not a benchmark-backed ranking.
 
-## 2. Configured Model Catalogue
+## 2. Configured catalogue
 
-| Model | Input ($/1M tokens) | Output ($/1M tokens) | General Positioning |
-|---|---:|---:|---|
-| GPT-4o | 2.50 | 10.00 | General-purpose model |
-| GPT-4o mini | 0.15 | 0.60 | Lower-cost option |
-| Claude Sonnet 5.5 | 2.00 | 10.00 | General-purpose model |
-| Gemini 3.8 Flash | 0.75 | 3.75 | Lower-cost, speed-oriented option |
+The current application catalogue contains 18 entries across six provider groups:
 
-**Note:** These are the values currently configured in TokenWise. Model availability, exact identifiers, capabilities, and prices must be verified against official provider documentation.
+| Provider | Flagship | Mid-tier | Smallest / reference |
+|---|---|---|---|
+| OpenAI | GPT-6.2 Astra | GPT-6.2 Sol | GPT-6 Luna |
+| Anthropic | Claude Fable 5.2 | Claude Sonnet 5.5 | Claude Haiku 5.5 |
+| Google Gemini | Gemini 4 Argon | Gemini 3.8 Flash | Gemini 3.1 Flash-Lite |
+| Mistral | Mistral Large 4 | Mistral Small 4 | Ministral 3 (3B) |
+| DeepSeek | DeepSeek V4 Pro | DeepSeek V4.1 Flash | V4.1 Flash cache-hit price reference* |
+| Groq-hosted open-weight | GPT-OSS 120B | Qwen 3.8 27B | GPT-OSS 20B |
 
-## 3. Model Selection Considerations
+*The DeepSeek cache-hit entry is a pricing reference, not a separate model tier to recommend as a distinct model. Cached input has different billing from cache-miss input. See `PRICING_SOURCES.md`.
 
-### Cost
+## 3. Task-specific evaluation guidance
 
-A lower price per token can reduce estimated API spending, particularly for high-volume workloads.
+| Workload type | First evaluation focus | Candidate tier to test first | What to verify before routing |
+|---|---|---|---|
+| Chat / customer support | Answer correctness, policy adherence, tone, and escalation behavior | Mid-tier; test flagship for difficult or high-risk cases | Human-reviewed answer quality, refusal behavior, and fallback rate |
+| Classification / extraction | Exact field accuracy, schema validity, and consistency | Smallest, then mid-tier if errors exceed tolerance | Precision/recall on labelled examples, malformed outputs, and edge cases |
+| Summarization | Coverage of key facts, omissions, and hallucinations | Smallest or mid-tier depending on source complexity | Human-rated factual coverage and output length |
+| Code generation | Tests passed, correctness, security, and ability to handle repository context | Mid-tier; include flagship in a controlled comparison for complex tasks | Unit-test pass rate, review findings, and repair iterations |
+| RAG / Q&A | Groundedness, citation correctness, and answer abstention when context is insufficient | Mid-tier as a baseline; compare smaller and flagship candidates | Retrieval quality, citation support, grounded-answer accuracy |
+| Agentic / multi-step | End-to-end task success, tool-call correctness, recovery, and total run cost | Mid-tier baseline; test flagship for complex workflows | Success rate across repeated runs, tool errors, retries, latency, and total tokens |
 
-### Quality
+These are evaluation starting points only. They do not assert that a specific provider or model has demonstrated superior quality for the task.
 
-Model quality depends on the task, prompt, evaluation method, and expected output. TokenWise does not currently run quality benchmarks.
+## 4. Recommended evaluation method
 
-### Speed
+Before moving traffic to a cheaper model:
 
-Response latency varies by model, workload, provider, and network conditions. TokenWise does not currently collect live latency measurements.
+1. Build a representative test set from real, privacy-safe workload examples.
+2. Define task-specific pass/fail criteria before comparing models.
+3. Run the same prompts and relevant context through each candidate.
+4. Score correctness, schema validity, groundedness, and safety as applicable.
+5. Record latency and total input/output tokens across repeated runs.
+6. Compare total cost per successful task, not only cost per million tokens.
+7. Keep a fallback path and re-run the evaluation after model or prompt changes.
 
-### Workload Suitability
+For classification and extraction, exact-match or field-level precision/recall can be useful. For RAG, evaluate whether each answer is supported by its retrieved evidence. For coding and agents, use task completion and test outcomes rather than subjective impressions alone.
 
-Different workloads may require different trade-offs:
+## 5. Recommendation logic and limitations
 
-- Customer support: response quality and predictable cost.
-- Summarization: input volume and output length.
-- Classification: cost efficiency and consistency.
-- Coding assistance: task accuracy and reasoning capability.
+- **Cost priority:** favors lower estimated cost among the configured candidates.
+- **Balanced priority:** uses the application's configured recommendation logic; it is not a measured quality/cost frontier.
+- **Quality priority:** cannot establish an objectively best model because standardized task benchmarks are not implemented.
+- **Speed priority:** cannot establish an objectively fastest model because live latency measurements are not implemented.
 
-These are general considerations, not benchmark-based model rankings.
+Configured prices can become stale. Provider-specific pricing conditions—including cache hits, batch processing, long-context tiers, peak/off-peak schedules, region, and hosted-provider differences—may not be fully reflected in a simple base-rate comparison. Refer to `PRICING_SOURCES.md` for the pricing snapshot and caveats.
 
-## 4. Recommendation Logic
+## 6. References
 
-TokenWise uses configured pricing to support cost-oriented recommendations.
+Provider documentation used for model availability, pricing, and product context:
 
-- **Cost priority:** favors lower estimated cost.
-- **Balanced priority:** considers cost while keeping the recommendation practical.
-- **Quality priority:** requires quality benchmarks that are not currently implemented.
-- **Speed priority:** requires latency benchmarks that are not currently implemented.
+- OpenAI: https://developers.openai.com/api/docs/pricing
+- Anthropic: https://platform.claude.com/docs/en/about-claude/pricing
+- Google Gemini: https://ai.google.dev/gemini-api/docs/pricing
+- Mistral: https://docs.mistral.ai/inference/pricing
+- DeepSeek: https://api-docs.deepseek.com/quick_start/pricing/
+- Groq: https://console.groq.com/docs/models
 
-The application should not claim a model is objectively best for quality or speed without supporting measurements.
-
-## 5. Limitations
-
-- Model comparisons use configured prices.
-- No live provider pricing integration is currently implemented.
-- No standardized quality benchmark is available.
-- No live latency benchmark is available.
-- Provider-specific discounts and special pricing may not be reflected.
-
-## 6. Future Improvements
-
-- Add more provider models.
-- Verify and refresh pricing regularly.
-- Introduce benchmark datasets for quality comparisons.
-- Measure latency across representative workloads.
-- Allow users to compare models using their own evaluation criteria.
+Provider pages describe their own model capabilities and pricing. TokenWise has not independently benchmarked the listed models.
 
 ---
 
