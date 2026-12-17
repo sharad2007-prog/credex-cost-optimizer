@@ -28,7 +28,7 @@ The intended participants are:
 
 - Participant: Rishabh Thakur
 - Role: Not specified
-- Date: Not provided
+- Date: 17th december
 - Duration: Not recorded
 - Method: Chat conversation
 - LLM APIs used: OpenAI and Gemini
