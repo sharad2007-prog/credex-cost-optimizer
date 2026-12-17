@@ -31,7 +31,7 @@ export default function AnalyzerPage() {
   const [requests, setRequests] = useState("100000");
   const [inputTokens, setInputTokens] = useState("1000");
   const [outputTokens, setOutputTokens] = useState("500");
-  const [currentModel, setCurrentModel] = useState("gpt-4o");
+  const [currentModel, setCurrentModel] = useState("gpt-6-2-sol");
   const [priority, setPriority] = useState<Priority>("balanced");
 
   // Gemini AI workload intake
@@ -476,10 +476,11 @@ export default function AnalyzerPage() {
               onChange={(e) => setCurrentModel(e.target.value)}
               className="w-full rounded-lg border border-white/10 bg-[#080D12] p-3 outline-none focus:border-emerald-400"
             >
-              <option value="gpt-4o">GPT-4o</option>
-              <option value="gpt-4o-mini">GPT-4o mini</option>
-              <option value="claude-sonnet">Claude Sonnet</option>
-              <option value="gemini-flash">Gemini Flash</option>
+              {modelPricing.map((model) => (
+                <option key={model.id} value={model.id}>
+                  {model.provider} — {model.name} ({model.tier})
+                </option>
+              ))}
               <option value="other">Other / Not sure</option>
             </select>
           </div>
