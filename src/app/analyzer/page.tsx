@@ -175,12 +175,12 @@ export default function AnalyzerPage() {
           if (typeof draft.requests === "string") setRequests(draft.requests);
           if (typeof draft.inputTokens === "string") setInputTokens(draft.inputTokens);
           if (typeof draft.outputTokens === "string") setOutputTokens(draft.outputTokens);
-          if (typeof draft.currentModel === "string") setCurrentModel(draft.currentModel);
+          if (typeof draft.currentModel === "string" && selectableModelPricing.some((model) => model.id === draft.currentModel)) setCurrentModel(draft.currentModel);
           if (typeof draft.priority === "string" && ["cost", "balanced", "quality", "speed"].includes(draft.priority)) {
             setPriority(draft.priority as Priority);
           }
           if (typeof draft.workloadDescription === "string") setWorkloadDescription(draft.workloadDescription);
-          if (Array.isArray(draft.workloadLines)) setWorkloadLines(draft.workloadLines.filter((line): line is WorkloadLine => !!line && typeof line === "object" && typeof line.id === "string" && typeof line.name === "string" && typeof line.modelId === "string" && typeof line.requests === "string" && typeof line.inputTokens === "string" && typeof line.outputTokens === "string" && typeof line.taskType === "string" && typeof line.qualityRequirement === "string" && typeof line.repeatedPrefixShare === "string" && typeof line.batchEligibleShare === "string"));
+          if (Array.isArray(draft.workloadLines)) setWorkloadLines(draft.workloadLines.filter((line): line is WorkloadLine => !!line && typeof line === "object" && typeof line.id === "string" && typeof line.name === "string" && typeof line.modelId === "string" && typeof line.requests === "string" && typeof line.inputTokens === "string" && typeof line.outputTokens === "string" && typeof line.taskType === "string" && typeof line.qualityRequirement === "string" && typeof line.repeatedPrefixShare === "string" && typeof line.batchEligibleShare === "string" && selectableModelPricing.some((model) => model.id === line.modelId)));
           if (typeof draft.cachingPercent === "number") setCachingPercent(draft.cachingPercent);
           if (typeof draft.batchingPercent === "number") setBatchingPercent(draft.batchingPercent);
           if (typeof draft.routingPercent === "number") setRoutingPercent(draft.routingPercent);
