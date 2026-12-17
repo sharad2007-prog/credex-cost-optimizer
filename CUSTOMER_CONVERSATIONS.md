@@ -58,22 +58,31 @@ Exact quote supplied by the user:
 - **Participant:** Aditya Sharma (user confirmed this was a real conversation)
 - **Role:** Student
 - **Company stage:** Not applicable / not recorded
+
+### Original conversation
+
 - **Date:** 17 December 2026
 - **Method / duration:** Text chat, approximately 5 minutes
 - **LLM API:** OpenAI GPT
-- **Monthly spend:** Not applicable; Aditya is not currently paying for API usage
-- **Payment:** He said he is planning to start paying for API usage himself, but has not started yet
+- **Monthly spend:** Not applicable at the time of the original conversation; Aditya was not then paying for API usage
+- **Payment:** At the time, he said he was planning to start paying for API usage himself
 
-### Notes and quote
+The original conversation was short. No exact quote was retained, and no separate product insight or specific product change could be recalled. These original details are preserved rather than retrospectively changed.
 
-The user reported that the conversation covered only the details listed above. No exact quote was retained.
+### Follow-up conversation
 
-**Surprising insight:** No distinct insight was recalled.
+- **Date:** Not recorded
+- **Method:** Not recorded
+- **Duration:** Approximately 20 minutes, as reported by the project owner
+- **LLM API:** GPT
+- **Payment:** Aditya now uses GPT API and personally pays for the usage, as confirmed by the project owner
+- **Monthly spend:** Not recorded
+- **Verbatim quotes:** Not supplied in the notes available for this document
 
-**Product change:** The user initially said feedback led to a change in TokenWise, but could not recall the specific change. No product change is attributed to this interview in this record.
+This follow-up updates the earlier payment status: Aditya is now a self-paying GPT API user. The original five-minute conversation and the later follow-up are recorded separately so their timelines are not conflated.
 
-**Evidence limitation:** This was a 5-minute conversation with someone who is not yet an API payer. No direct quotes were captured. It therefore does not meet the assignment's 10–15-minute payer-interview or three-quote requirements.
+**Evidence limitation:** The follow-up duration and payer status are confirmed, but its date, method, monthly spend, and verbatim quotes have not been provided. Do not invent these details or attribute unrecorded statements to Aditya.
 
 ## Research limitations
 
-All three conversations were confirmed by the project owner as real. The notes preserve what was actually recalled or supplied. Rishabh's and Saurabh's interviews do not have three verified direct quotes in this record; Aditya's interview does not meet the duration or current-payer criteria. Do not treat these conversations as satisfying requirements they do not meet, and do not invent missing details.
+All three participants were confirmed by the project owner as real. Rishabh's and Saurabh's interviews do not have three verified direct quotes in this record. Aditya's follow-up establishes that he is now a self-paying GPT API user and lasted approximately 20 minutes, but the date, method, monthly spend, and verbatim quotes were not recorded here. The notes preserve the evidence available and do not claim that missing requirements have been met.
