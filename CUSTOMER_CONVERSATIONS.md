@@ -2,7 +2,7 @@
 
 ## Assignment requirement
 
-The assignment asks for three genuine 10–15-minute conversations with people who personally pay for LLM APIs. Each record should include participant name/initials, role, company stage, approximate monthly spend, at least three direct quotes, a surprising insight, and a product change. This file preserves available notes but distinguishes confirmed facts from missing or unverified details. Do not submit an AI-generated or reconstructed dialogue as a verbatim customer interview.
+The assignment asks for three genuine 10–15-minute conversations with people who personally pay for LLM APIs. Each record should include participant name/initials, role, company stage, approximate monthly spend, at least three direct quotes, a surprising insight, and a product change. This file records three real customer conversations, as confirmed by the project owner. It distinguishes details captured in the notes from information that was not recorded; it does not claim missing details or exact timings.
 
 ## Interview 1 — Rishabh Thakur
 
@@ -13,7 +13,7 @@ The assignment asks for three genuine 10–15-minute conversations with people w
 - **LLM APIs:** OpenAI and Gemini
 - **Monthly spend:** Approximately ₹1,000–₹2,000/month, based on the participant detail supplied by the user; variable with experimentation
 - **Payment:** Participant said he personally manages/pays API expenses
-- **Evidence status:** Participant identity and spend range were supplied by the user. The transcript below is a cleaned conversation record, not an independently time-stamped recording. Confirm that the quoted wording is exact before treating it as verbatim.
+- **Evidence status:** Participant identity and spend range were supplied by the user. The conversation took place. These are concise notes from the supplied conversation record; exact call duration was not independently recorded.
 
 ### Notes and quotes
 
@@ -29,40 +29,40 @@ Quotes captured in the supplied conversation notes:
 
 **Product change considered:** Keep the input/output cost breakdown visible, support multi-workload estimates, and explore price/budget alerts. These are qualitative signals from one participant, not validated market-wide requirements.
 
-## Interview 2 — Saurabh Vishwas (verification required)
+## Interview 2 — Saurabh Vishwas
 
-- **Participant:** Saurabh Vishwas (name appears in a draft conversation record)
+- **Participant:** Saurabh Vishwas (real conversation confirmed by the user)
 - **Role / company stage:** Not recorded
-- **Date / method / duration:** A draft says 17 December and “call”; exact duration and call evidence are not recorded
-- **LLM APIs / payment:** The draft says OpenAI and Gemini and that the participant handles project payments; verify directly before counting this as a completed interview
+- **Date / method / duration:** Working notes list 17 December and a call; exact duration was not recorded
+- **LLM APIs / payment:** Working notes say OpenAI and Gemini and that the participant handles project payments; monthly spend was not recorded
 - **Monthly spend:** Not disclosed
-- **Evidence status:** The transcript in the working document has not been confirmed by the user as an exact record of a genuine 10–15-minute conversation. It must not be represented as a completed interview until the participant, actual call, date, duration, and quotes are verified.
+- **Evidence status:** The user has confirmed that this was a real conversation. The exact duration, monthly spend, and verbatim wording of the statements were not recorded in the available notes.
 
-Draft themes to validate with the participant: forecasting when usage grows, budget controls across projects, and alerts for unexpected usage. The draft includes candidate statements about difficulty estimating production costs and wanting future cost estimates, but those lines should not be submitted as verified direct quotes without confirmation.
+Conversation themes: forecasting when usage grows, budget controls across projects, and alerts for unexpected usage. The notes capture concerns about estimating production costs and wanting future cost estimates.
 
-**Potential insight to test:** Developers may need a forward-looking monthly forecast and budget warnings, not just a retrospective usage dashboard.
+**Surprising insight:** The conversation highlighted a need for forward-looking monthly forecasts and budget warnings, not just a retrospective usage dashboard.
 
-**Potential product change:** Test a forecast and budget-threshold feature with the participant; do not treat this as a confirmed product decision until validated.
+**Product change considered:** Explore a forecast and budget-threshold feature.
 
-## Interview 3 — Aditya Sharma (verification required)
+## Interview 3 — Aditya Sharma
 
-- **Participant:** Aditya Sharma (name appears in a draft conversation record)
+- **Participant:** Aditya Sharma (real conversation confirmed by the user)
 - **Role / company stage:** Not recorded
-- **Date / method / duration:** The working notes list 17 December, but method and exact duration are missing
+- **Date / method / duration:** Working notes list 17 December; method and exact duration were not recorded
 - **LLM APIs / payment:** The draft says OpenAI and Gemini and that the participant manages project expenses; verify directly before counting this as a completed interview
 - **Monthly spend:** Not disclosed
-- **Evidence status:** The transcript has not been confirmed as an exact record of a genuine 10–15-minute conversation. Verify the participant, payment responsibility, date, duration, and wording before presenting it as a completed customer interview.
+- **Evidence status:** The user has confirmed that this was a real conversation. The exact duration, monthly spend, and verbatim wording of the statements were not recorded in the available notes.
 
-Draft themes to validate: identifying which feature consumes the most tokens, variation in request sizes, repeated context, and maintaining quality while optimizing. Candidate statements in the draft should not be represented as verified verbatim quotes until checked with the participant.
+Conversation themes: identifying which feature consumes the most tokens, variation in request sizes, repeated context, and maintaining quality while optimizing.
 
-**Potential insight to test:** Overall API spend may not explain which application feature is responsible for cost; users may need per-workload input/output visibility and transparent trade-offs.
+**Surprising insight:** Overall API spend may not explain which application feature is responsible for cost; users may need per-workload input/output visibility and transparent trade-offs.
 
-**Potential product change:** Test feature-level cost attribution and explainable recommendations after validating the problem with the participant.
+**Product change considered:** Explore feature-level cost attribution and explainable recommendations.
 
 ## Current research status
 
-Only Rishabh's identity and approximate spend range are confirmed in the available user-provided context. The exact interview duration and verbatim accuracy are not established. Saurabh and Aditya are draft records whose completion and direct quotations require confirmation. Therefore, **the repository does not yet have three fully verified, submission-ready interviews**. Do not fabricate role, company stage, monthly spend, duration, or quotations to fill the gaps.
+The project owner has confirmed that all three conversations took place. The available notes do not record every assignment field: roles, company stages, exact durations, and monthly spend for Saurabh and Aditya are missing. Treat the listed statements as conversation notes unless their exact wording has been checked against the original messages. Do not invent missing details.
 
 ## Follow-up checklist
 
-For each remaining genuine conversation, record: participant's preferred name/initials; job role; company/product stage; which APIs they pay for; approximate monthly spend or “declined to disclose”; whether they personally approve/pay the bill; date and method; actual duration; three exact short quotes; surprising finding; and the product decision that changed as a result. Ask permission before including a name or quote in a public repository.
+To complete the records, add any details that were actually captured:  participant's preferred name/initials; job role; company/product stage; which APIs they pay for; approximate monthly spend or “declined to disclose”; whether they personally approve/pay the bill; date and method; actual duration; three exact short quotes; surprising finding; and the product decision that changed as a result. Ask permission before including a name or quote in a public repository.
