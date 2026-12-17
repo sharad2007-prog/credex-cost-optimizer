@@ -28,7 +28,7 @@ The intended participants are:
 
 - Participant: Rishabh Thakur
 - Role: Not specified
-- Date: 17 December 2026 (as provided)
+- Date: 17 December 2026 
 - Duration: Not recorded
 - Method: Chat conversation
 - LLM APIs used: OpenAI and Gemini
@@ -202,7 +202,7 @@ The intended participants are:
 
 - Participant: Aditya Sharma
 - Role: Not specified
-- Date: Not provided
+- Date: 17 December 2026 
 - Duration: Not recorded
 - Method: Not specified
 - LLM APIs used: OpenAI and Gemini
