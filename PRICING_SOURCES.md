@@ -1,38 +1,48 @@
 # Pricing Sources
 
-Last checked: **2026-12-17**. Prices are USD per 1 million tokens and represent standard text API pricing unless a row explicitly states otherwise.
+Last checked: **2026-12-17**. Prices are USD per 1 million tokens unless otherwise stated. These are reference list prices, not guaranteed invoice totals. Confirm model IDs, region, context length, discounts, and billing mode with the provider before making a purchasing decision.
 
-## Model catalogue
+## Configured catalogue and source checks
 
-| Provider | Model | Tier | Input | Output | Pricing conditions | Official source |
+| Provider | Configured model | Tier label | Input | Output | Conditions / verification note | Official source |
 |---|---|---|---:|---:|---|---|
-| OpenAI | GPT-6.2 Astra | Flagship | $8.00 | $40.00 | Standard | https://developers.openai.com/api/docs/pricing |
-| OpenAI | GPT-6.2 Sol | Mid-tier | $2.00 | $10.00 | Standard | https://developers.openai.com/api/docs/pricing |
-| OpenAI | GPT-6 Luna | Smallest | $0.10 | $0.50 | Standard | https://developers.openai.com/api/docs/pricing |
-| Anthropic | Claude Fable 5.2 | Flagship | $8.00 | $40.00 | Standard | https://platform.claude.com/docs/en/about-claude/pricing |
-| Anthropic | Claude Sonnet 5.5 | Mid-tier | $2.00 | $10.00 | Standard | https://platform.claude.com/docs/en/about-claude/pricing |
-| Anthropic | Claude Haiku 5.5 | Smallest | $0.10 | $0.50 | Base prompt tier up to 100K tokens | https://platform.claude.com/docs/en/about-claude/pricing |
-| Google Gemini | Gemini 4 Argon | Flagship | $4.00 | $20.00 | Standard | https://ai.google.dev/gemini-api/docs/pricing |
-| Google Gemini | Gemini 3.8 Flash | Mid-tier | $0.75 | $3.75 | Promotional rate through 2026-12-31 | https://ai.google.dev/gemini-api/docs/pricing |
-| Google Gemini | Gemini 3.1 Flash-Lite | Smallest | $0.25 | $1.50 | Standard | https://ai.google.dev/gemini-api/docs/pricing |
+| OpenAI | GPT-6.2 Astra | Flagship | $8.00 | $40.00 | Standard text rates | https://developers.openai.com/api/docs/pricing |
+| OpenAI | GPT-6.2 Sol | Mid-tier | $2.00 | $10.00 | Standard text rates | https://developers.openai.com/api/docs/pricing |
+| OpenAI | GPT-6 Luna | Smallest | $0.10 | $0.50 | Standard text rates | https://developers.openai.com/api/docs/pricing |
+| Anthropic | Claude Fable 5.2 | Flagship | $8.00 | $40.00 | Standard base rates | https://platform.claude.com/docs/en/about-claude/pricing |
+| Anthropic | Claude Sonnet 5.5 | Mid-tier | $2.00 | $10.00 | Standard base rates | https://platform.claude.com/docs/en/about-claude/pricing |
+| Anthropic | Claude Haiku 5.5 | Smallest | $0.05 | $0.25 | Prompts up to 100K tokens; higher rates apply above 100K | https://platform.claude.com/docs/en/about-claude/pricing |
+| Google Gemini | Gemini 4 Argon | Flagship | $4.00 | $20.00 | Configured catalogue entry; exact model SKU/rate should be re-confirmed on Google's pricing page | https://ai.google.dev/gemini-api/docs/pricing |
+| Google Gemini | Gemini 3.8 Flash | Mid-tier | $0.75 | $3.75 | Promotional rate through 2026-12-31; listed rate becomes $1.50/$7.50 from 2027-01-01 | https://ai.google.dev/gemini-api/docs/pricing |
+| Google Gemini | Gemini 3.1 Flash-Lite | Smallest | $0.25 | $1.50 | Standard text rates | https://ai.google.dev/gemini-api/docs/pricing |
 | Mistral | Mistral Large 4 | Flagship | $0.70 | $2.10 | Standard | https://docs.mistral.ai/inference/pricing |
 | Mistral | Mistral Small 4 | Mid-tier | $0.15 | $0.60 | Standard | https://docs.mistral.ai/inference/pricing |
 | Mistral | Ministral 3 (3B) | Smallest | $0.10 | $0.10 | Standard | https://docs.mistral.ai/inference/pricing |
-| DeepSeek | DeepSeek V4 Pro | Flagship | $1.32 | $3.96 | Peak; off-peak is half | https://api-docs.deepseek.com/quick_start/pricing/ |
-| DeepSeek | DeepSeek V4.1 Flash | Mid-tier | $0.30 | $1.20 | Peak; off-peak is half | https://api-docs.deepseek.com/quick_start/pricing/ |
-| DeepSeek | DeepSeek V4.1 Flash cache-hit | Smallest price reference | $0.006 | $1.20 | Cached-input rate, not a separate model | https://api-docs.deepseek.com/quick_start/pricing/ |
-| Groq (hosted open-weight) | GPT-OSS 120B | Flagship | $0.33 | $0.71 | Hosted API | https://console.groq.com/docs/models |
-| Groq (hosted open-weight) | Qwen 3.8 27B | Mid-tier | $0.80 | $4.00 | Hosted API | https://console.groq.com/docs/models |
-| Groq (hosted open-weight) | GPT-OSS 20B | Smallest | $0.075 | $0.30 | Hosted API | https://console.groq.com/docs/models |
+| DeepSeek | DeepSeek V4 Pro | Flagship | $1.32 | $3.96 | Peak rates; off-peak rates are half | https://api-docs.deepseek.com/quick_start/pricing/ |
+| DeepSeek | DeepSeek V4.1 Flash | Mid-tier | $0.30 | $1.20 | Peak cache-miss rates; off-peak rates are half; current API model alias is `deepseek-flash` | https://api-docs.deepseek.com/quick_start/pricing/ |
+| DeepSeek | DeepSeek V4.1 Flash cache-hit reference | Price reference only | $0.006 | $1.20 | Cache-hit input rate; not a separate model or ordinary input rate | https://api-docs.deepseek.com/quick_start/pricing/ |
+| Groq | GPT-OSS 120B (hosted) | Flagship | $0.33 | $0.71 | Hosted Groq API | https://console.groq.com/docs/models |
+| Groq | Qwen 3.8 27B (hosted) | Mid-tier | $0.80 | $4.00 | Hosted Groq API | https://console.groq.com/docs/models |
+| Groq | GPT-OSS 20B (hosted) | Smallest | $0.17 | $0.36 | Hosted Groq API; corrected from the older $0.075/$0.30 figure | https://console.groq.com/docs/models |
 
-## Important conditions
+## Pricing corrections and interpretation
 
-- DeepSeek has time-dependent peak and off-peak pricing. The current catalogue uses peak rates for ordinary uncached requests.
-- The DeepSeek cache-hit entry is a pricing reference, not a distinct model. It must not be interpreted as a normal uncached model estimate.
-- Gemini 3.8 Flash has a dated promotional rate; re-check the provider page after 2026-12-31.
-- Anthropic Haiku pricing depends on prompt context length.
-- Provider pricing, model availability, and hosted model identifiers can change. Re-check the official pages before making purchasing decisions.
-- Estimates exclude taxes, tool calls, hosting, and negotiated discounts.
+- **Anthropic Haiku 5.5:** the official base rate for prompts up to 100K tokens is $0.05 input and $0.25 output per million tokens. The higher prompt-length tier is $0.25/$1.25. Do not use the older $0.10/$0.50 figure.
+- **DeepSeek:** peak cache-miss rates are $0.30/$1.20 for Flash and $1.32/$3.96 for V4 Pro. Cache-hit input rates are separately listed by DeepSeek; the cache-hit row is not a separate model. DeepSeek's current Flash API alias is `deepseek-flash`; legacy V4.1 Flash names may route to the current Flash model.
+- **Gemini 3.8 Flash:** the promotional $0.75/$3.75 rate ends on 2026-12-31. The announced rate from 2027-01-01 is $1.50/$7.50. Re-check immediately after the change date.
+- **Groq GPT-OSS 20B:** the current model catalogue lists $0.17/$0.36 per million tokens. The older $0.075/$0.30 values should not be reused.
+- **Mistral:** the official pricing page lists Mistral Large 4 at $0.70/$2.10, Mistral Small 4 at $0.15/$0.60, and Ministral 3 (3B) at $0.10/$0.10.
+- The tier labels in this table describe the project's configured comparison buckets; they are not provider-certified quality rankings.
+- The catalogue is a snapshot. Prices and model availability can change, and provider pricing pages may distinguish region, prompt length, caching, batch, priority, or other modes.
+
+## Sources reviewed
+
+- OpenAI API pricing: https://developers.openai.com/api/docs/pricing
+- Anthropic model pricing: https://platform.claude.com/docs/en/about-claude/pricing
+- Gemini API pricing: https://ai.google.dev/gemini-api/docs/pricing
+- Mistral API pricing: https://docs.mistral.ai/inference/pricing
+- DeepSeek models and pricing: https://api-docs.deepseek.com/quick_start/pricing/
+- Groq supported models and pricing: https://console.groq.com/docs/models
 
 ## Cost formula
 
@@ -41,3 +51,5 @@ Input cost = monthly requests × average input tokens × input price / 1,000,000
 Output cost = monthly requests × average output tokens × output price / 1,000,000.
 
 Total estimated cost = input cost + output cost.
+
+The basic calculator applies the listed input and output rates to all tokens. It does not automatically apply time-dependent DeepSeek rates, long-context tiers, provider-specific prompt caching, batch discounts, regional uplifts, tool charges, taxes, or negotiated discounts unless a separate calculation explicitly models that condition.
