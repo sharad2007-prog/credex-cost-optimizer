@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   modelPricing,
@@ -55,6 +55,76 @@ export default function AnalyzerPage() {
   } | null>(null);
 
   const [shareUrl, setShareUrl] = useState("");
+
+  // Restore local draft asynchronously after mount to avoid hydration mismatch.
+  const [draftRestored, setDraftRestored] = useState(false);
+
+  useEffect(() => {
+    const restoreDraft = () => {
+      try {
+        const rawDraft = window.localStorage.getItem("tokenwise-analyzer-draft-v1");
+        if (rawDraft) {
+          const draft: Record<string, unknown> = JSON.parse(rawDraft);
+          if (typeof draft.useCase === "string") setUseCase(draft.useCase);
+          if (typeof draft.requests === "string") setRequests(draft.requests);
+          if (typeof draft.inputTokens === "string") setInputTokens(draft.inputTokens);
+          if (typeof draft.outputTokens === "string") setOutputTokens(draft.outputTokens);
+          if (typeof draft.currentModel === "string") setCurrentModel(draft.currentModel);
+          if (typeof draft.priority === "string" && ["cost", "balanced", "quality", "speed"].includes(draft.priority)) {
+            setPriority(draft.priority as Priority);
+          }
+          if (typeof draft.workloadDescription === "string") setWorkloadDescription(draft.workloadDescription);
+          if (typeof draft.cachingPercent === "number") setCachingPercent(draft.cachingPercent);
+          if (typeof draft.batchingPercent === "number") setBatchingPercent(draft.batchingPercent);
+          if (typeof draft.routingPercent === "number") setRoutingPercent(draft.routingPercent);
+          if (typeof draft.committedDiscountPercent === "number") setCommittedDiscountPercent(draft.committedDiscountPercent);
+        }
+      } catch {
+        window.localStorage.removeItem("tokenwise-analyzer-draft-v1");
+      } finally {
+        setDraftRestored(true);
+      }
+    };
+
+    window.setTimeout(restoreDraft, 0);
+  }, []);
+
+  useEffect(() => {
+    if (!draftRestored) return;
+    try {
+      window.localStorage.setItem(
+        "tokenwise-analyzer-draft-v1",
+        JSON.stringify({
+          useCase,
+          requests,
+          inputTokens,
+          outputTokens,
+          currentModel,
+          priority,
+          workloadDescription,
+          cachingPercent,
+          batchingPercent,
+          routingPercent,
+          committedDiscountPercent,
+        })
+      );
+    } catch {
+      // Private browsing or storage limits may disable persistence; manual entry still works.
+    }
+  }, [
+    draftRestored,
+    useCase,
+    requests,
+    inputTokens,
+    outputTokens,
+    currentModel,
+    priority,
+    workloadDescription,
+    cachingPercent,
+    batchingPercent,
+    routingPercent,
+    committedDiscountPercent,
+  ]);
 
   async function handleParseWorkload() {
     setParseError("");

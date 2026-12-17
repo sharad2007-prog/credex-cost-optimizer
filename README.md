@@ -86,7 +86,7 @@ credex-cost-optimizer/
 
 - Node.js
 - npm
-- A Google Gemini API key
+- A Google Gemini API key and an Upstash Redis REST database
 
 ### 1. Clone the repository
 
@@ -103,15 +103,17 @@ npm install
 
 ### 3. Configure environment variables
 
-Create a `.env.local` file in the project root:
+Copy `.env.example` to `.env.local` and fill in all three values:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
+UPSTASH_REDIS_REST_URL=https://your-database.upstash.io
+UPSTASH_REDIS_REST_TOKEN=your_upstash_rest_token
 ```
 
-Get your API key from [Google AI Studio](https://aistudio.google.com/).
+Get the Gemini key from [Google AI Studio](https://aistudio.google.com/) and create a Redis database at [Upstash](https://upstash.com/) for shared rate limiting and the daily request-budget guard.
 
-Keep this key private. Never commit `.env.local` or expose the key through client-side environment variables.
+The AI endpoint fails closed if the Upstash variables are missing or Redis is unavailable. The manual analyzer remains usable. Never commit `.env.local` or expose secrets through client-side environment variables.
 
 ### 4. Start the development server
 
@@ -178,6 +180,7 @@ The calculation engine is deterministic: the same workload and pricing inputs pr
 - Optimization sliders simulate assumed savings rather than executing provider-side optimizations.
 - Shareable reports encode their data in URL query parameters and are not backed by persistent database storage.
 - Gemini-powered workload extraction requires a valid API key and an available API service.
+- AI extraction also requires Upstash Redis. The endpoint allows up to 10 requests per IP per hour and reserves $0.05 per call against a $5/day budget (100 calls/day). Reservations are intentionally not refunded on errors to fail safely. This is a conservative request-budget guard, not a provider invoice meter; review the model's token pricing if the model or output limit changes.
 - AI-extracted workload values should be reviewed by the user before analysis.
 
 ## Future Improvements
