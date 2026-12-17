@@ -115,9 +115,9 @@ The intended participants are:
 
 - Participant: Saurabh Vishwas
 - Role: Not specified
-- Date: Not provided
+- Date: 17th dec
 - Duration: Not recorded
-- Method: Chat conversation
+- Method: call conversation
 - LLM APIs used: OpenAI and Gemini
 - Monthly API spend: Not disclosed
 - Main problems: Difficulty forecasting costs as application usage grows; concerns about unexpected request volume and lack of a consolidated budget-control system.
