@@ -2,84 +2,74 @@
 
 ## 1. Overview
 
-TokenWise uses Vitest for automated unit testing of its core business logic.
+TokenWise uses Vitest for automated tests of core business logic and parsed-workload validation. The documented suite contains four test files covering cost calculations, recommendations, optimization estimates, and validation of structured workload data.
 
-The test suite covers cost calculations, model recommendations, optimization simulations, and AI-generated workload validation.
+The test inventory below was checked against the test source files. The most recent test result recorded in the project documentation is 23 passing tests; the current source inventory contains 26 test cases, so rerun the suite and update the result with the exact output before final submission.
 
-## 2. Testing Framework
+## 2. Testing Tools
 
-- **Vitest:** Automated unit testing.
+- **Vitest:** Automated unit tests.
 - **TypeScript:** Static type checking.
-- **ESLint:** Code quality and linting.
-- **Next.js Build:** Production build verification.
+- **ESLint:** Linting.
+- **Next.js:** Production build verification.
 
-## 3. Automated Test Results
+## 3. Test Inventory
 
-Latest verified test run:
-
-| Test Suite | Tests Passed |
+| Test file | Cases in source |
 |---|---:|
-| Cost Engine | 8 |
-| Recommendation Engine | 5 |
-| Optimization Engine | 5 |
-| Workload Validation | 5 |
-| **Total** | **23** |
+| `src/lib/cost-engine.test.ts` | 11 |
+| `src/lib/recommendation-engine.test.ts` | 5 |
+| `src/lib/optimization-engine.test.ts` | 5 |
+| `src/lib/workload-validation.test.ts` | 5 |
+| **Total test cases in source** | **26** |
 
-All 23 tests passed across four test files.
+This is a count of test cases in the checked-in source, not a claim that all 26 have been rerun on the final commit.
 
-## 4. Test Coverage
-
-### Cost Engine
+## 4. Cost Engine Tests
 
 File: `src/lib/cost-engine.test.ts`
 
-Tests cover:
-- Monthly input cost calculation.
-- Monthly output cost calculation.
-- Total monthly cost calculation.
-- Different model pricing inputs.
-- Cost calculation edge cases.
-- Pricing catalogue validation.
+The 11 cases cover:
+- Separate input and output token cost calculations.
+- Total monthly cost for multiple configured models.
+- Zero-request behavior.
+- Consistency between total, input, and output costs.
+- Linear scaling with request volume.
+- Pricing catalogue uniqueness, positive prices, and source URLs.
+- Provider-aware cached-input and batch-traffic savings.
+- No invented caching or batch discounts for unsupported providers.
+- Rejection of invalid traffic-share percentages.
 
-### Recommendation Engine
+The tests cover more than five cost-related cases, including provider-aware discount behavior.
+
+## 5. Recommendation and Optimization Tests
 
 File: `src/lib/recommendation-engine.test.ts`
 
-Tests cover:
-- Cost-based recommendations.
-- Balanced priority handling.
-- Quality and speed recommendation limitations.
-- Empty or unavailable recommendation results.
-
-### Optimization Engine
+Five cases cover cost-priority recommendations, balanced-priority caveats, the absence of invented quality and latency rankings, and empty result handling.
 
 File: `src/lib/optimization-engine.test.ts`
 
-Tests cover:
-- Optimization savings calculations.
-- Sequential application of optimization strategies.
-- Total estimated savings.
-- Optimized cost calculation.
-- Invalid optimization inputs.
+Five cases cover sequential savings from the configured strategies, no-op behavior, zero baseline cost, and invalid percentages or negative baseline values. The sequential calculation helps prevent each saving from being incorrectly applied to the original baseline.
 
-### Workload Validation
+## 6. Structured LLM Workload Validation
 
 File: `src/lib/workload-validation.test.ts`
 
-Tests cover:
-- Accepting valid structured workload data.
-- Rejecting empty use cases.
-- Rejecting negative numerical values.
-- Rejecting decimal token counts.
-- Rejecting null or malformed responses.
+Five cases validate the structured data returned by the workload extraction flow:
+- Accept a valid parsed workload.
+- Reject an empty use-case description.
+- Reject negative numeric values.
+- Reject decimal token counts.
+- Reject null, undefined, and malformed response values.
 
-## 5. Manual API Verification
+These are unit tests for the validator used after Gemini returns structured output. They are not end-to-end tests of the Gemini network call or the complete API route. Dedicated route tests for malformed JSON, provider failures, rate limits, and daily-budget behavior are not currently documented and should be added before treating the intake endpoint as fully integration-tested.
 
-The workload parsing API was tested using a POST request.
+## 7. Manual API Verification
 
-Endpoint:
+The workload parsing endpoint was manually exercised with a POST request.
 
-`POST /api/parse-workload`
+Endpoint: `POST /api/parse-workload`
 
 Example input:
 
@@ -89,36 +79,13 @@ Example input:
 }
 ```
 
-Expected extracted information:
+The recorded manual test successfully returned structured fields for the use case, monthly requests, average input tokens, and average output tokens, along with a missing-fields list. This is a recorded manual verification, not an automated integration test.
 
-```json
-{
-  "success": true,
-  "data": {
-    "useCase": "customer support chatbot",
-    "monthlyRequests": 50000,
-    "avgInputTokens": 1000,
-    "avgOutputTokens": 500
-  },
-  "missingFields": []
-}
-```
+## 8. Other Recorded Verification
 
-The API successfully returned the expected structured workload data during manual testing.
+The project record reports successful TypeScript checking, ESLint, a Next.js production build, and a manual Gemini extraction test. These checks must be rerun on the final merged commit before submission.
 
-## 6. Additional Verification
-
-The following checks were successfully completed:
-
-| Verification | Result |
-|---|---|
-| TypeScript (`tsc --noEmit`) | Passed |
-| ESLint | Passed |
-| Vitest automated tests | 23 passed |
-| Next.js production build | Passed |
-| Gemini workload extraction | Successfully tested |
-
-## 7. Commands to Run Tests
+## 9. Commands
 
 Run automated tests:
 
@@ -138,19 +105,21 @@ Run linting:
 npm run lint
 ```
 
-Run production build:
+Run a production build:
 
 ```bash
 npm run build
 ```
 
-## 8. Known Testing Limitations
+On Windows PowerShell, use `npm.cmd` and `npx.cmd` if script execution policy blocks the PowerShell wrappers.
 
-- The current suite focuses on unit testing business logic and validation.
-- Full end-to-end browser testing has not yet been documented.
-- Gemini API behavior depends on external API availability.
-- Provider pricing accuracy requires separate verification.
-- Production deployment testing and performance audits must be recorded separately.
+## 10. Known Testing Limitations
+
+- Unit tests cover core calculations and validation, but full browser end-to-end tests are not documented.
+- Gemini API behavior depends on external service availability and is not covered by a mocked route-level integration suite in the listed files.
+- Provider pricing accuracy requires separate review against current official pricing pages.
+- The latest recorded pass count (23) is older than the 26 cases currently present in the source inventory; rerun tests and record the exact result before submission.
+- Production performance and deployment checks should be repeated against the final deployed build.
 
 ---
 
