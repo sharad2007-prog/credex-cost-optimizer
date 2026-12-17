@@ -1,39 +1,58 @@
 # TokenWise — Build Log
 
-This log separates verifiable repository milestones from time tracking. Git history available for this audit shows concentrated commits on 15–17 December 2026. It does not reliably establish the number of hours worked each day, private testing, or whether a no-work day was an intentional day off. No hours or day-off reason are invented here; fill those from your own calendar/time notes before submission if the assignment requires exact daily hours.
+The assignment requests one entry per day in a fixed format. The repository history and available notes do not establish exact hours for each day, so hours are marked **Not recorded** rather than guessed. Replace these only from a real calendar or time-tracking record. A missing commit is not proof that no work happened or that the day was a day off.
 
 ## Day 1 — 12 December 2026
-- **Hours:** Not reliably recorded.
-- **Work:** No commits for this date appear in the retrieved repository history. Any planning or local work needs to be added from personal notes.
-- **Outcome:** Not independently verifiable from Git history.
+
+- **Hours worked:** Not recorded.
+- **Shipped today:** No commit for this date is visible in the repository history reviewed for this log. Add any work actually completed from personal notes.
+- **Learned:** Not reliably recorded.
+- **Stuck on:** Not reliably recorded.
+- **Tomorrow:** Continue the next planned project task based on the actual work log.
 
 ## Day 2 — 13 December 2026
-- **Hours:** Not reliably recorded.
-- **Work:** No commits for this date appear in the retrieved repository history. Any planning or local work needs to be added from personal notes.
-- **Outcome:** Not independently verifiable from Git history.
+
+- **Hours worked:** Not recorded.
+- **Shipped today:** No commit for this date is visible in the repository history reviewed for this log. Add any work actually completed from personal notes.
+- **Learned:** Not reliably recorded.
+- **Stuck on:** Not reliably recorded.
+- **Tomorrow:** Continue the next planned project task based on the actual work log.
 
 ## Day 3 — 14 December 2026
-- **Hours:** Not reliably recorded.
-- **Work / day-off status:** No commits for this date appear in the retrieved repository history. This is not proof that it was a day off. If it was your day off, record **0 hours** and add the truthful reason; otherwise add the work performed.
-- **Outcome:** Needs confirmation from the developer's own notes.
+
+- **Hours worked:** Not recorded.
+- **Shipped today:** No commit for this date is visible in the repository history reviewed for this log. This does not establish that the day was off.
+- **Learned:** Not reliably recorded.
+- **Stuck on:** Not reliably recorded.
+- **Tomorrow:** Continue implementation and document the work actually completed.
 
 ## Day 4 — 15 December 2026
-- **Hours:** Not reliably recorded.
-- **Verified repository work:** Added core project documentation (README, architecture, build log, testing, pricing sources, model tiers, prompts, retrospective, GTM, unit economics, landing copy, metrics, and customer-conversation research template). Added CI workflow and landing-page CTA wiring; added a Lighthouse audit record to metrics.
-- **Outcome:** Documentation baseline and automated quality workflow added. Exact daily hours were not tracked in Git.
+
+- **Hours worked:** Not recorded.
+- **Shipped today:** Added the project documentation baseline, CI workflow, landing-page CTA wiring, and a Lighthouse audit record in the metrics documentation, as reflected in the repository history.
+- **Learned:** A clear documentation and CI baseline makes implementation and verification easier to review.
+- **Stuck on:** Exact time spent and any uncommitted work were not recorded.
+- **Tomorrow:** Continue analyzer and server-side reliability work.
 
 ## Day 5 — 16 December 2026
-- **Hours:** Not reliably recorded.
-- **Verified repository work:** Added analyzer draft persistence and the shared Redis-backed AI rate/daily reservation guard. Added environment-variable template and documentation for the guard.
-- **Outcome:** Workload form state can persist across reloads; AI endpoint has shared request and reservation limits. Exact daily hours were not tracked in Git.
+
+- **Hours worked:** Not recorded.
+- **Shipped today:** Added analyzer draft persistence and the shared Redis-backed AI rate/daily reservation guard, plus environment-variable and guard documentation, as reflected in the repository history.
+- **Learned:** Serverless endpoints need shared rate-limit state; browser-only limits are not sufficient.
+- **Stuck on:** Lead storage uses Redis, which is outside the assignment's named database options.
+- **Tomorrow:** Complete the remaining workload, reporting, lead-capture, and documentation work.
 
 ## Day 6 — 17 December 2026
-- **Hours:** Not reliably recorded.
-- **Verified repository work:** Expanded the provider/model catalogue and multi-workload analysis; corrected pricing references; applied the committed-capacity assumption; added report social metadata and annualized savings; added lead capture and email handling; added top-three model alternatives per workload, savings-by-lever visualization, multi-workload AI intake, and updated tests/docs. PRs #20–#24 were merged on this date.
-- **Outcome:** Major assignment features and documentation were integrated into main. Exact daily hours were not tracked in Git.
+
+- **Hours worked:** Not recorded.
+- **Shipped today:** Expanded the provider/model catalogue and multi-workload analysis; updated pricing references; added report social metadata and annualized savings; added lead capture/email handling, model alternatives, savings-by-lever visualization, multi-workload AI intake, tests, and final documentation. PRs #20–#25 were merged into main on this date.
+- **Learned:** Cost estimates need transparent assumptions, and AI extraction needs validation plus a manual fallback.
+- **Stuck on:** The approved-database migration, complete interview metadata, verified daily hours, and final Lighthouse evidence remain incomplete or unverified.
+- **Tomorrow:** If continuing after the assignment deadline, prioritize approved lead storage, benchmark evidence, and end-to-end validation.
 
 ## Evidence and corrections
 
-- The dates and milestones above are based on the repository commit history visible during the documentation audit.
-- Git timestamps are not time sheets. They do not show how long a feature took or prove all work was done on the commit date.
-- Add your actual hours from a contemporaneous record. If one of the six days was genuinely a day off, enter 0 hours and the actual reason. Do not submit guessed hours or claim a day off solely because no commit exists.
+- Entries for 15–17 December summarize work visible in the repository history; they do not prove the exact hours spent.
+- Entries for 12–14 December require the developer's own notes to complete accurately.
+- If a day was genuinely off, replace that day's entry with **Hours worked: 0** and a truthful one-line reason. Do not mark a day off merely because no commit is visible.
+- Do not invent hours, tasks, lessons, blockers, or historical commits to satisfy the template.
