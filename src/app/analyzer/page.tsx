@@ -899,6 +899,12 @@ export default function AnalyzerPage() {
                   <p className="mt-1 text-3xl font-bold text-emerald-400">
                     ${optimization.totalSavings.toFixed(2)}
                   </p>
+                  <p className="mt-2 text-sm text-gray-400">
+                    Annualized savings estimate
+                  </p>
+                  <p className="mt-1 text-xl font-semibold text-emerald-300">
+                    ${(optimization.totalSavings * 12).toFixed(2)} / year
+                  </p>
 
                   <p className="mt-2 text-sm text-gray-400">
                     {optimization.savingsPercent.toFixed(1)}% estimated
