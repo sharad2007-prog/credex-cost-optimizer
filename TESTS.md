@@ -1,157 +1,58 @@
 # TokenWise — Testing Documentation
 
-## 1. Overview
+## Automated test suite
 
-TokenWise uses Vitest for automated unit testing of its core business logic.
+The repository uses Vitest for unit tests, TypeScript for static checks, ESLint for linting, and the Next.js production build for build verification.
 
-The test suite covers cost calculations, model recommendations, optimization simulations, and AI-generated workload validation.
+### Current test inventory on `main`
 
-## 2. Testing Framework
+The five test files contain **37 test cases**:
 
-- **Vitest:** Automated unit testing.
-- **TypeScript:** Static type checking.
-- **ESLint:** Code quality and linting.
-- **Next.js Build:** Production build verification.
+| Test file | Cases | Coverage |
+|---|---:|---|
+| `src/lib/cost-engine.test.ts` | 15 | Input/output cost math, zero workloads, scaling, catalogue validation, official price entries, cache-hit reference handling, provider-aware cache/batch shares, unsupported providers, invalid shares |
+| `src/lib/recommendation-engine.test.ts` | 5 | Cost priority, balanced priority, quality/speed caveats, empty results |
+| `src/lib/optimization-engine.test.ts` | 5 | Four sequential optimization levers, no-optimization baseline, zero baseline, invalid percentages and costs |
+| `src/lib/workload-validation.test.ts` | 5 | Valid structured intake and malformed/invalid values |
+| `src/lib/lead-validation.test.ts` | 7 | Email normalization, optional company, invalid email/spend band, consent, company length, non-object payload |
+| **Total** | **37** | |
 
-## 3. Automated Test Results
+This is a count of test cases in the current `main` branch, not a statement of line or branch coverage. The lead-report-URL validation tests are in PR #21 and are not included in this main-branch count until that PR is merged.
 
-Latest verified test run:
+## CI verification
 
-| Test Suite | Tests Passed |
-|---|---:|
-| Cost Engine | 8 |
-| Recommendation Engine | 5 |
-| Optimization Engine | 5 |
-| Workload Validation | 5 |
-| **Total** | **23** |
+The GitHub Actions workflow `.github/workflows/ci.yml` runs on pushes to `main` and pull requests targeting `main`. It performs:
 
-All 23 tests passed across four test files.
+1. `npm ci`
+2. `npm run lint`
+3. `npx tsc --noEmit`
+4. `npm test`
+5. `npm run build`
 
-## 4. Test Coverage
+The latest main-branch CI run observed during this documentation update completed successfully. PR checks are tracked separately on their respective pull requests.
 
-### Cost Engine
-
-File: `src/lib/cost-engine.test.ts`
-
-Tests cover:
-- Monthly input cost calculation.
-- Monthly output cost calculation.
-- Total monthly cost calculation.
-- Different model pricing inputs.
-- Cost calculation edge cases.
-- Pricing catalogue validation.
-
-### Recommendation Engine
-
-File: `src/lib/recommendation-engine.test.ts`
-
-Tests cover:
-- Cost-based recommendations.
-- Balanced priority handling.
-- Quality and speed recommendation limitations.
-- Empty or unavailable recommendation results.
-
-### Optimization Engine
-
-File: `src/lib/optimization-engine.test.ts`
-
-Tests cover:
-- Optimization savings calculations.
-- Sequential application of optimization strategies.
-- Total estimated savings.
-- Optimized cost calculation.
-- Invalid optimization inputs.
-
-### Workload Validation
-
-File: `src/lib/workload-validation.test.ts`
-
-Tests cover:
-- Accepting valid structured workload data.
-- Rejecting empty use cases.
-- Rejecting negative numerical values.
-- Rejecting decimal token counts.
-- Rejecting null or malformed responses.
-
-## 5. Manual API Verification
-
-The workload parsing API was tested using a POST request.
-
-Endpoint:
-
-`POST /api/parse-workload`
-
-Example input:
-
-```json
-{
-  "description": "I handle 50,000 API requests monthly, with 1,000 input tokens and 500 output tokens per request for a customer support chatbot."
-}
-```
-
-Expected extracted information:
-
-```json
-{
-  "success": true,
-  "data": {
-    "useCase": "customer support chatbot",
-    "monthlyRequests": 50000,
-    "avgInputTokens": 1000,
-    "avgOutputTokens": 500
-  },
-  "missingFields": []
-}
-```
-
-The API successfully returned the expected structured workload data during manual testing.
-
-## 6. Additional Verification
-
-The following checks were successfully completed:
-
-| Verification | Result |
-|---|---|
-| TypeScript (`tsc --noEmit`) | Passed |
-| ESLint | Passed |
-| Vitest automated tests | 23 passed |
-| Next.js production build | Passed |
-| Gemini workload extraction | Successfully tested |
-
-## 7. Commands to Run Tests
-
-Run automated tests:
+## Run locally
 
 ```bash
-npm test
-```
-
-Run TypeScript checks:
-
-```bash
-npx tsc --noEmit
-```
-
-Run linting:
-
-```bash
+npm ci
 npm run lint
-```
-
-Run production build:
-
-```bash
+npx tsc --noEmit
+npm test
 npm run build
 ```
 
-## 8. Known Testing Limitations
+On Windows PowerShell environments where script execution policy blocks npm/npx PowerShell shims, use `npm.cmd` and `npx.cmd`.
 
-- The current suite focuses on unit testing business logic and validation.
-- Full end-to-end browser testing has not yet been documented.
-- Gemini API behavior depends on external API availability.
-- Provider pricing accuracy requires separate verification.
-- Production deployment testing and performance audits must be recorded separately.
+## API validation and manual checks
 
----
+The workload-intake endpoint is `POST /api/parse-workload`. Its automated validation tests cover valid structured data, empty use cases, negative numbers, decimal token counts, and null or malformed responses.
 
-**Project:** TokenWise — AI API Cost Optimizer
+A manual Gemini API request depends on a valid `GEMINI_API_KEY` and external provider availability. Do not treat a successful historical manual request as a repeatable automated integration test.
+
+## Known limitations
+
+- The automated suite is unit-focused; no browser-based end-to-end suite is currently documented.
+- Gemini responses and provider availability depend on external services.
+- Public model prices must be rechecked against provider pricing pages; unit tests validate catalogue invariants and selected documented entries, not live prices.
+- No line/branch coverage percentage is claimed.
+- Production behavior of external services such as Redis and Resend requires separate environment-backed verification.
