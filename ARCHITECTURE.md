@@ -74,7 +74,7 @@ This is a proposed scale path, not a claim that a 10,000-report/day load test ha
 - `src/lib/lead-validation.ts`: validates lead fields and optional report URL.
 - `src/lib/llm-guard.ts`: performs the shared Redis-backed rate and budget reservation.
 - Cost and optimization calculations live in `src/lib/cost-engine.ts` and `src/lib/optimization-engine.ts`.
-- See [TESTS.md](TESTS.md) for the current five-file, 37-case unit test inventory and exact commands.
+- See [TESTS.md](TESTS.md) for the current five-file, 43-case unit test inventory and exact commands.
 
 ## 8. Security and privacy
 
