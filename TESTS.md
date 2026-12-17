@@ -2,16 +2,16 @@
 
 ## Automated test inventory
 
-The current `main` branch contains five Vitest test files and **37 test cases**:
+The current `main` branch contains five Vitest test files and **43 test cases**:
 
 | Test file | Cases | What is covered |
 |---|---:|---|
 | `src/lib/cost-engine.test.ts` | 15 | Input/output cost arithmetic, zero workloads, scaling, catalogue/pricing validation, cache-hit reference handling, provider-aware cache/batch shares, unsupported providers, invalid shares |
 | `src/lib/recommendation-engine.test.ts` | 5 | Cost priority, balanced priority, quality/speed caveats, empty results |
 | `src/lib/optimization-engine.test.ts` | 5 | Sequential optimization levers, no-optimization baseline, zero baseline, invalid percentages and costs |
-| `src/lib/workload-validation.test.ts` | 5 | Valid structured workload input and malformed/invalid values |
-| `src/lib/lead-validation.test.ts` | 7 | Email normalization, optional company, invalid email/spend band, consent, company length, non-object payload |
-| **Total** | **37** | |
+| `src/lib/workload-validation.test.ts` | 9 | Valid structured workload input and malformed/invalid values |
+| `src/lib/lead-validation.test.ts` | 9 | Email normalization, optional company, invalid email/spend band, consent, company length, non-object payload |
+| **Total** | **43** | |
 
 The count is the number of declared test cases, not line or branch coverage. The lead report-URL checks are included in the current main test count only to the extent they exist in the merged lead-validation test file; check that file if the implementation changes.
 
