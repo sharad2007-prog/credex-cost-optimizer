@@ -1,84 +1,42 @@
 # TokenWise — Product Metrics
 
-## 1. Purpose
+## 1. North Star Metric
 
-This document defines the key metrics that can be used to evaluate TokenWise's product performance, reliability, and business potential.
+**Weekly Activated Workloads (WAW):** the number of distinct workload analyses in a week that reach a completed cost report after a user has reviewed or confirmed the workload inputs.
 
-These are proposed metrics. They are not actual production results because the application does not currently have production analytics configured.
+This metric represents users receiving the core product value: a cost estimate they can inspect and share. Count a workload only once per report/workload identifier within the week. Do not count page views, incomplete forms, or AI extraction attempts as activation. Because production analytics are not currently configured, WAW is a metric definition and not a measured result.
 
-## 2. Product Metrics
+## 2. Three Input Metrics
 
-| Metric | What it measures |
-|---|---|
-| Workload Analysis Completion Rate | Percentage of users who successfully complete workload analysis |
-| AI Extraction Success Rate | Percentage of successful AI-powered workload extractions |
-| Report Generation Rate | Percentage of users who generate a cost report |
-| Report Sharing Rate | Percentage of generated reports that are shared |
-| Optimization Adoption Rate | Percentage of users who apply an optimization recommendation |
+1. **Analyzer start rate:** unique visitors who begin entering a workload divided by unique visitors to the analyzer. This indicates whether the value proposition and entry point motivate users to try the product.
+2. **Workload completion rate:** valid, user-confirmed workloads that generate a report divided by workload analyses started. This identifies friction in data entry, validation, and report generation.
+3. **Report share rate:** completed reports for which the user copies or activates the share link divided by completed reports. This is an early signal that the analysis is useful enough to communicate to a teammate.
 
-## 3. Cost Optimization Metrics
+Supporting quality and reliability measures include AI extraction success/failure, validation failures, report-generation errors, and API response time. Estimated dollar savings should be tracked as estimates only, not as realized customer savings.
 
-- Estimated monthly API cost before optimization.
-- Estimated monthly API cost after optimization.
-- Estimated cost savings in dollars.
-- Estimated percentage of cost reduction.
-- Cost difference between available AI models.
+## 3. Instrumentation Plan
 
-**Important:** These are estimates based on configured model pricing and user-provided optimization assumptions. They are not verified real-world savings.
+When privacy-conscious analytics are added, record events such as `analyzer_viewed`, `workload_started`, `ai_intake_succeeded`, `ai_intake_failed`, `workload_confirmed`, `report_generated`, and `report_shared`. Include timestamps, anonymous session identifiers, workload counts, source channel, and error categories where appropriate. Do not send email addresses, company names, raw prompts, API keys, or other sensitive user-entered content to analytics. Use server-side logs for operational errors and latency, with secrets and personal data redacted. Document retention and consent behavior before enabling tracking.
 
-## 4. Reliability Metrics
+## 4. Initial Targets and Decision Thresholds
 
-| Metric | Measurement |
-|---|---|
-| API Success Rate | Successful API requests / total API requests |
-| AI Extraction Failure Rate | Failed AI extraction requests / total extraction requests |
-| Response Time | Time taken to complete workload extraction |
-| Validation Failure Rate | Invalid workload submissions / total submissions |
+These are proposed early-stage targets, not current performance claims:
+- At least 50% of analyzer starters complete a report.
+- At least 20% of completed reports are shared.
+- AI intake succeeds on at least 90% of valid test requests; manual entry remains available when it fails.
+- Investigate any sustained increase in report-generation errors or p95 response time above three seconds for the user-facing analysis flow.
 
-## 5. Business Metrics
+Review results weekly once enough traffic exists. If fewer than 30% of analyzer starters complete a report after 50 starts, prioritize onboarding and form simplification. If completion is healthy but fewer than 10% of reports are shared after 50 reports, interview users and improve report clarity or collaboration value. If users repeatedly report that estimates do not match their bills, prioritize pricing verification and input transparency over adding acquisition channels.
 
-Potential business metrics include:
+## 5. Measurement Status and Caveats
 
-- Monthly Active Users (MAU)
-- Number of completed workload analyses
-- Number of generated reports
-- User retention rate
-- Conversion rate from free to paid users
-- Monthly Recurring Revenue (MRR)
+Production user analytics, retention tracking, and revenue instrumentation are not currently documented as implemented. Do not report targets as achieved metrics. TokenWise's cost and savings outputs are modelled estimates based on configured pricing and user-provided assumptions; they are not independently verified reductions in provider invoices.
 
-## 6. Current Measurement Status
+## 6. Lighthouse Performance Audit
 
-Currently, TokenWise provides cost calculations, model comparisons, optimization estimates, and shareable reports.
-
-Production analytics, user tracking, and real-world customer usage measurements have not yet been implemented.
-
-Therefore, no actual user growth, retention, revenue, or customer savings figures are claimed.
-
-## 7. Lighthouse Performance Audit
-
-**Audit date:** 16 December 2026  
-**Environment:** Chrome Incognito, Mobile  
-**Target:** Production deployment
-
-| Category | Score | Target | Status |
-|---|---:|---:|---|
-| Performance | 96 | 85+ | Passed |
-| Accessibility | 95 | 90+ | Passed |
-| Best Practices | 100 | 90+ | Passed |
-| SEO | 100 | Informational | Excellent |
-
-**Note:** The audit was conducted in Chrome Incognito to avoid interference from browser extensions. Scores reflect the tested production page and environment.
-
-## 8. Future Improvements
-
-1. Integrate privacy-conscious product analytics.
-2. Track workload analysis completion and report generation.
-3. Monitor AI extraction errors and response times.
-4. Collect feedback from developers using the product.
-5. Compare estimated savings against actual API spending.
-6. Build a dashboard for monitoring product performance.
+The existing project record reports a Chrome Incognito mobile audit dated 16 December 2026 for the production page: Performance 96, Accessibility 95, Best Practices 100, and SEO 100. These are recorded audit results for the tested page and environment, not ongoing performance guarantees. Re-run Lighthouse against the final deployed build before submission.
 
 ---
 
-**Document status:** Proposed metrics and measurement plan  
+**Document status:** Metric definitions and measurement plan  
 **Project:** TokenWise — AI API Cost Optimizer
