@@ -70,7 +70,6 @@ async function saveLead(ipAddress: string, lead: {
         method: "POST",
         headers: {
           apikey: supabaseSecretKey,
-          Authorization: `Bearer ${supabaseSecretKey}`,
           "Content-Type": "application/json",
           Prefer: "return=representation",
         },
