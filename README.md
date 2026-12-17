@@ -4,6 +4,10 @@ TokenWise is an AI API cost optimization dashboard that helps developers estimat
 
 It combines AI-powered workload intake with a deterministic cost calculation engine to make API cost estimation easier and more transparent.
 
+## Demo video
+
+[Watch the TokenWise demo](https://drive.google.com/file/d/1TP-UlUxNlzlmHdm28oqR4zt6mguuUiv6/view?usp=drive_link)
+
 ## Screenshots
 
 ### Home page
