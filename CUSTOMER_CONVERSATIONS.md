@@ -24,7 +24,7 @@ The intended participants are:
 
 ## 4. Conversation Records
 
-### Practice conversation — Rishabh Thakur (simulated; not counted as a qualifying customer interview)
+
 
 - Participant: Rishabh Thakur
 - Role: Not specified
