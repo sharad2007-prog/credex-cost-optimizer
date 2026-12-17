@@ -1,225 +1,125 @@
 # TokenWise — AI API Cost Optimizer
 
-TokenWise is an AI API cost optimization dashboard that helps developers estimate monthly LLM API expenses, compare model pricing, and explore potential cost-saving strategies.
+TokenWise helps developers estimate monthly LLM API spending across multiple workloads and providers. It combines a validated Gemini-powered workload intake with deterministic token-cost calculations, model comparisons, optimization scenarios, and shareable reports. Estimates are transparent and depend on configured prices and user-provided assumptions; they are not provider billing data or guaranteed savings.
 
-It combines AI-powered workload intake with a deterministic cost calculation engine to make API cost estimation easier and more transparent.
+**Live application:** https://credex-cost-optimizer.vercel.app  
+**Repository:** https://github.com/sharad2007-prog/credex-cost-optimizer
+
+## Demo
+
+**Demo video:** The recording was uploaded to Google Drive, but a verified public share URL has not yet been added here. Add the Drive URL with viewer access before submitting the assignment. Do not submit a private or inaccessible link.
 
 ## Screenshots
 
-### Home page
+### Landing page
 ![TokenWise home page](public/screenshots/home.png)
 
 ### Workload details
-![Form for reviewing workload details](public/screenshots/workload.png)
+![Workload review and input form](public/screenshots/workload.png)
 
 ### Savings estimate
-![Optimization sliders with estimated monthly savings](public/screenshots/savings.png)
+![Optimization savings estimate](public/screenshots/savings.png)
 
-## Features
+## What it does
 
-### 1. AI-Powered Workload Intake
-- Describe your application workload in plain English.
-- Uses Google's Gemini API to extract structured workload information.
-- Extracts monthly API requests, average input tokens, average output tokens, and use case.
-- Validates AI-generated data before using it.
-- Supports manual entry and editing as a fallback.
+- **Multi-workload analysis:** add several workloads with model/provider, monthly requests, input/output tokens, task type, quality preference, repeated-prefix share, and batch-eligible share. Analyzer drafts persist in browser local storage.
+- **AI workload intake:** describe up to ten workloads in plain English. Gemini returns structured data; server-side validation rejects malformed values. Review and edit extracted values. Missing values are marked rather than silently invented; manual entry remains available.
+- **Cost engine:** calculate input and output token costs separately using the configured catalogue, with USD prices per million tokens.
+- **Model comparison:** compare supported catalogue models and view three lower-price alternatives per workload. Tier labels are price-positioning guidance, not independently verified quality benchmarks.
+- **Optimization simulator:** estimate sequential savings from caching, batching, model routing, and committed capacity. Per-lever dollar contributions are shown; assumptions are estimates, not guaranteed provider discounts.
+- **Reports:** generate shareable report URLs with monthly and annualized estimates. Report pages have dynamic Open Graph/Twitter metadata. Report details are URL-encoded, not persisted in a report database.
+- **Lead capture:** collect work email, optional company, role, and spend band; validate and rate-limit submissions; optionally send a report-specific confirmation email through Resend.
 
-### 2. Cost Estimation Engine
-- Calculates estimated monthly input and output costs separately.
-- Uses model-specific input and output pricing.
-- Displays total estimated monthly API expenditure.
-- Provides a breakdown of the cost calculation.
+## Quick start
 
-### 3. Model Comparison
-- Compares estimated costs across supported LLM models.
-- Highlights lower-cost alternatives.
-- Shows potential price-based savings compared with the selected model.
-
-### 4. Optimization Simulator
-Explore four optimization strategies:
-- Prompt caching
-- Request batching
-- Model routing
-- Committed capacity
-
-Adjust the percentage sliders to simulate potential savings and see the resulting estimated cost.
-
-**Note:** These are scenario-based estimates. The current implementation does not directly configure provider-side optimization features or guarantee savings.
-
-### 5. Shareable Reports
-- Generates a shareable report URL.
-- Displays workload details, baseline cost, estimated savings, and optimized cost.
-- Encodes report data in the URL rather than storing it in a database.
-
-## Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Next.js | Application framework |
-| React | User interface |
-| TypeScript | Type safety |
-| Tailwind CSS | Styling |
-| Google Gemini API | Natural-language workload extraction |
-| `@google/genai` | Gemini SDK |
-| Vitest | Automated testing |
-
-## Project Structure
-
-```text
-credex-cost-optimizer/
-├── src/
-│   ├── app/
-│   │   ├── api/
-│   │   │   └── parse-workload/
-│   │   │       └── route.ts
-│   │   ├── analyzer/
-│   │   │   └── page.tsx
-│   │   ├── report/
-│   │   │   └── [id]/
-│   │   └── page.tsx
-│   └── lib/
-│       ├── cost-engine.ts
-│       ├── cost-engine.test.ts
-│       ├── recommendation-engine.ts
-│       ├── recommendation-engine.test.ts
-│       ├── optimization-engine.ts
-│       ├── optimization-engine.test.ts
-│       ├── workload-validation.ts
-│       └── workload-validation.test.ts
-├── .env.local
-├── package.json
-└── README.md
-```
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js
+### Requirements
+- Node.js 22 (CI uses Node 22)
 - npm
-- A Google Gemini API key and an Upstash Redis REST database
+- Gemini API key for AI intake
+- Upstash Redis REST database for shared AI rate limiting and the daily request-budget guard
 
-### 1. Clone the repository
-
+### Install
 ```bash
 git clone https://github.com/sharad2007-prog/credex-cost-optimizer.git
 cd credex-cost-optimizer
+npm ci
 ```
 
-### 2. Install dependencies
-
-```bash
-npm install
-```
-
-### 3. Configure environment variables
-
-Copy `.env.example` to `.env.local` and fill in all three values:
+### Configure
+Copy `.env.example` to `.env.local` and set server-side values:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
 UPSTASH_REDIS_REST_URL=https://your-database.upstash.io
 UPSTASH_REDIS_REST_TOKEN=your_upstash_rest_token
 
-# Optional lead-capture confirmation email (Resend)
+# Optional: transactional email through Resend
 RESEND_API_KEY=your_resend_api_key
 RESEND_FROM_EMAIL=TokenWise <hello@your-verified-domain.com>
 ```
 
-Get the Gemini key from [Google AI Studio](https://aistudio.google.com/) and create a Redis database at [Upstash](https://upstash.com/) for shared rate limiting and the daily request-budget guard.
+Get a Gemini key from [Google AI Studio](https://aistudio.google.com/) and Redis REST credentials from [Upstash](https://upstash.com/). Resend values are optional; sending to arbitrary recipients requires a verified sender domain. Never commit `.env.local`.
 
-The AI endpoint fails closed if the Upstash variables are missing or Redis is unavailable. The manual analyzer remains usable. Never commit `.env.local` or expose secrets through client-side environment variables.
+If the Redis variables are absent or Redis is unavailable, AI intake fails closed; manual analysis remains available.
 
-### 4. Start the development server
-
+### Run locally
 ```bash
 npm run dev
 ```
+Open http://localhost:3000. On Windows PowerShell, use `npm.cmd run dev` if script execution policy blocks the npm shim.
 
-On Windows PowerShell, you can use:
-
-```powershell
-npm.cmd run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-## Running Tests
-
-Run the automated test suite:
-
-```bash
-npm test
-```
-
-Run TypeScript checks:
-
-```bash
-npx tsc --noEmit
-```
-
-Run ESLint:
+## Quality checks
 
 ```bash
 npm run lint
-```
-
-Create a production build:
-
-```bash
+npx tsc --noEmit
+npm test
 npm run build
 ```
 
-## Lead Capture
+The current documented automated suite has 37 unit test cases across five files. See [TESTS.md](TESTS.md) for the inventory and limits.
 
-- Collects work email, optional company, role, and monthly AI spend band after a cost analysis.
-- Stores lead records in the configured Upstash Redis database for up to one year; the index retains the latest 10,000 lead keys.
-- Applies a five-submission-per-IP-per-hour limit and validates all fields server-side.
-- Sends a confirmation email through Resend when `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL` are configured. Without these optional values, the lead is still stored and the UI clearly reports that email confirmation is not enabled. If Resend rejects a message or cannot be reached, the UI says the email was not sent, and the server log records the Resend status and a redacted error message.
-- Confirmation emails currently use Resend's test sender (`onboarding@resend.dev`), so they are delivered only to the Resend account owner. Sending to other users requires a verified domain.
-- Public report URLs do not include lead contact details.
+## Five important trade-off decisions
 
-## Cost Calculation
+1. **Deterministic calculation, AI-assisted extraction:** Gemini only structures the user's description; validated application code performs cost arithmetic. This keeps calculations testable and prevents generated prose from becoming the source of truth.
+2. **Browser-persisted drafts, URL-based reports:** local storage restores an analyzer draft without requiring account creation. Share reports are portable, but URL payloads are not private storage and can be long; reports are not centrally revocable or retained in a database.
+3. **Price comparison before quality claims:** the catalogue can calculate costs consistently, but there are no standardized task-specific quality or latency benchmarks. The UI therefore presents price alternatives and caveats instead of claiming measured quality equivalence.
+4. **Sequential optimization estimates:** each saving is applied to the remaining cost in a documented order to avoid simply adding overlapping percentages. This is easier to explain but remains a scenario model, not a provider-side execution engine.
+5. **Redis-backed guard and lead storage:** Upstash provides shared serverless rate limiting and a conservative daily AI-call reservation guard with little operational setup. It is not one of the assignment's listed persistent lead-database choices; replacing lead storage with an approved SQL/managed database remains a compliance improvement.
 
-TokenWise calculates estimated monthly costs using:
+## Lead capture and data handling
 
-**Input cost:**
+Lead records are stored in Upstash Redis for up to one year, with an index capped at the latest 10,000 records. The endpoint applies server-side validation and a five-submission-per-IP-per-hour limit. The AI intake guard allows up to ten requests per IP per hour and reserves $0.05 per accepted call against a $5 UTC-day reservation budget. This is a conservative reservation ceiling, not live provider invoice metering. Public report URLs omit lead contact details.
 
-`(Monthly requests × Average input tokens × Input price per million tokens) / 1,000,000`
+## Pricing and recommendation caveats
 
-**Output cost:**
+Prices are configured reference values in USD per million tokens. See [PRICING_SOURCES.md](PRICING_SOURCES.md) for provider links, conditions, and the checked date. Confirm current model IDs, regions, context tiers, caching/batch eligibility, and billing mode before making purchasing decisions. See [MODEL_TIERS.md](MODEL_TIERS.md) for task-specific evaluation guidance; the labels are not benchmark results.
 
-`(Monthly requests × Average output tokens × Output price per million tokens) / 1,000,000`
+## Known limitations to disclose
 
-**Total monthly cost:**
+- Lead records currently use Upstash Redis; the assignment's preferred persistent database list names Supabase, Firebase, Cloudflare D1, Neon, or Postgres. This should be migrated before claiming full backend compliance.
+- The demo video public URL still needs to be inserted above.
+- The required set of three completed, genuine 10–15-minute customer interviews needs participant verification. Do not count draft/reconstructed conversations as completed interviews.
+- Model quality and latency are not benchmarked. Optimization levers are estimates and do not configure provider accounts.
+- Shareable reports are encoded in URLs rather than stored in a report database.
 
-`Input cost + Output cost`
+## Deployment
 
-The calculation engine is deterministic: the same workload and pricing inputs produce the same cost estimate.
+**Production URL:** https://credex-cost-optimizer.vercel.app
 
-## Current Limitations
+The public URL was opened successfully by the project owner on 17 December 2026. This confirms that the site loads, but does not by itself prove that every latest Git commit has finished deploying. Verify the latest production deployment in Vercel before submission.
 
-- Cost estimates depend on the pricing information maintained in the model catalogue.
-- Model comparisons are based primarily on price; comprehensive quality and latency benchmarks are not yet implemented.
-- Optimization sliders simulate assumed savings rather than executing provider-side optimizations.
-- Shareable reports encode their data in URL query parameters and are not backed by persistent database storage.
-- Gemini-powered workload extraction requires a valid API key and an available API service.
-- AI extraction also requires Upstash Redis. The endpoint allows up to 10 requests per IP per hour and reserves $0.05 per call against a $5/day budget (100 calls/day). Reservations are intentionally not refunded on errors to fail safely. This is a conservative request-budget guard, not a provider invoice meter; review the model's token pricing if the model or output limit changes.
-- AI-extracted workload values should be reviewed by the user before analysis.
+## Assignment documents
 
-## Future Improvements
-
-- Expand the model catalogue and improve pricing verification.
-- Add model quality and latency benchmarks.
-- Integrate real provider-side optimization capabilities.
-- Introduce persistent report storage.
-- Improve report sharing and social previews.
-- Add usage monitoring and optimization recommendations based on real workloads.
-
-## Project
-
-**TokenWise — AI API Cost Optimizer**
-
-Repository: https://github.com/sharad2007-prog/credex-cost-optimizer
-
-Built as part of the Credex Web Development Internship Assignment.
+- [Architecture](ARCHITECTURE.md)
+- [Build log](BUILD_LOG.md)
+- [Retrospective](RETRO.md)
+- [Testing](TESTS.md)
+- [Pricing sources](PRICING_SOURCES.md)
+- [Model tiers](MODEL_TIERS.md)
+- [AI prompts](PROMPTS.md)
+- [Customer conversations](CUSTOMER_CONVERSATIONS.md)
+- [Go-to-market plan](GTM.md)
+- [Unit economics](UNIT_ECONOMICS.md)
+- [Landing-page copy](LANDING_COPY.md)
+- [Product metrics](METRICS.md)
