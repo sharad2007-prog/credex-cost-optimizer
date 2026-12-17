@@ -1,67 +1,39 @@
 # TokenWise — Build Log
 
-This document tracks the development progress of TokenWise, an AI API Cost Optimizer.
+This log separates verifiable repository milestones from time tracking. Git history available for this audit shows concentrated commits on 15–17 December 2026. It does not reliably establish the number of hours worked each day, private testing, or whether a no-work day was an intentional day off. No hours or day-off reason are invented here; fill those from your own calendar/time notes before submission if the assignment requires exact daily hours.
 
-## Development Milestones
+## Day 1 — 12 December 2026
+- **Hours:** Not reliably recorded.
+- **Work:** No commits for this date appear in the retrieved repository history. Any planning or local work needs to be added from personal notes.
+- **Outcome:** Not independently verifiable from Git history.
 
-### 1. Project Initialization
-- Set up the Next.js application.
-- Configured the development environment.
-- Established the initial project structure.
+## Day 2 — 13 December 2026
+- **Hours:** Not reliably recorded.
+- **Work:** No commits for this date appear in the retrieved repository history. Any planning or local work needs to be added from personal notes.
+- **Outcome:** Not independently verifiable from Git history.
 
-### 2. Landing Page
-- Created the TokenWise landing page.
-- Added product introduction and feature sections.
-- Implemented navigation to the analyzer.
+## Day 3 — 14 December 2026
+- **Hours:** Not reliably recorded.
+- **Work / day-off status:** No commits for this date appear in the retrieved repository history. This is not proof that it was a day off. If it was your day off, record **0 hours** and add the truthful reason; otherwise add the work performed.
+- **Outcome:** Needs confirmation from the developer's own notes.
 
-### 3. Cost Calculation Engine
-- Implemented deterministic monthly API cost calculations.
-- Added separate input and output token cost calculations.
-- Created automated unit tests.
+## Day 4 — 15 December 2026
+- **Hours:** Not reliably recorded.
+- **Verified repository work:** Added core project documentation (README, architecture, build log, testing, pricing sources, model tiers, prompts, retrospective, GTM, unit economics, landing copy, metrics, and customer-conversation research template). Added CI workflow and landing-page CTA wiring; added a Lighthouse audit record to metrics.
+- **Outcome:** Documentation baseline and automated quality workflow added. Exact daily hours were not tracked in Git.
 
-### 4. Recommendation Engine
-- Implemented model recommendations based on user-selected priorities.
-- Added cost-based recommendation logic.
-- Handled cases where quality or speed benchmarks are unavailable.
-- Added automated tests.
+## Day 5 — 16 December 2026
+- **Hours:** Not reliably recorded.
+- **Verified repository work:** Added analyzer draft persistence and the shared Redis-backed AI rate/daily reservation guard. Added environment-variable template and documentation for the guard.
+- **Outcome:** Workload form state can persist across reloads; AI endpoint has shared request and reservation limits. Exact daily hours were not tracked in Git.
 
-### 5. Optimization Simulator
-- Implemented caching, batching, model routing, and committed-capacity simulations.
-- Added sequential savings calculations.
-- Added validation for optimization percentages.
-- Created automated tests.
+## Day 6 — 17 December 2026
+- **Hours:** Not reliably recorded.
+- **Verified repository work:** Expanded the provider/model catalogue and multi-workload analysis; corrected pricing references; applied the committed-capacity assumption; added report social metadata and annualized savings; added lead capture and email handling; added top-three model alternatives per workload, savings-by-lever visualization, multi-workload AI intake, and updated tests/docs. PRs #20–#24 were merged on this date.
+- **Outcome:** Major assignment features and documentation were integrated into main. Exact daily hours were not tracked in Git.
 
-### 6. Shareable Reports
-- Implemented report generation.
-- Added dynamic report routes.
-- Encoded report information into shareable URLs.
+## Evidence and corrections
 
-### 7. AI-Powered Workload Intake
-- Integrated Google's Gemini API.
-- Created the `/api/parse-workload` endpoint.
-- Extracted workload information from natural-language descriptions.
-- Added structured response validation.
-- Preserved manual workload entry as a fallback.
-
-### 8. Documentation
-- Replaced the default README with TokenWise project documentation.
-- Created ARCHITECTURE.md to explain the system design.
-
-## Verification
-
-Latest recorded verification:
-- Automated tests: 23 passed.
-- TypeScript check: passed.
-- ESLint: passed.
-- Production build: passed.
-- Gemini workload extraction: successfully tested.
-
-## Current Limitations
-- Optimization strategies are simulations, not provider-side integrations.
-- Model quality and latency benchmarks are not yet integrated.
-- Reports do not use persistent database storage.
-- Production deployment and performance audit results must be documented separately after verification.
-
----
-
-**Project:** TokenWise — AI API Cost Optimizer
+- The dates and milestones above are based on the repository commit history visible during the documentation audit.
+- Git timestamps are not time sheets. They do not show how long a feature took or prove all work was done on the commit date.
+- Add your actual hours from a contemporaneous record. If one of the six days was genuinely a day off, enter 0 hours and the actual reason. Do not submit guessed hours or claim a day off solely because no commit exists.
