@@ -396,7 +396,7 @@ export default function AnalyzerPage() {
           role: leadRole,
           spendBand: leadSpendBand,
           consent: leadConsent,
-          website: "",
+          website: String(new FormData(e.currentTarget).get("website") ?? ""),
         }),
       });
       const result = await response.json();
@@ -970,18 +970,24 @@ export default function AnalyzerPage() {
                   {savings >= 1000
                     ? "Explore your optimization opportunity"
                     : savings < 50
-                      ? "No major savings yet — stay informed"
+                      ? "Register interest in price alerts"
                       : "Get updates about your AI costs"}
                 </h2>
                 <p className="mt-2 text-sm text-gray-400">
                   {savings >= 1000
                     ? "Your estimated monthly opportunity is significant. Leave your details to request a Meterline follow-up."
                     : savings < 50
-                      ? "Your estimated savings are currently modest. Sign up for a price update when supported model pricing changes."
+                      ? "Your estimated savings are currently modest. Register your interest in future price-change notifications; alerts are not automated yet."
                       : "Leave your details to receive a copy of your cost-analysis follow-up."}
                 </p>
               </div>
               <form onSubmit={handleLeadSubmit} className="space-y-4">
+                <div className="hidden" aria-hidden="true">
+                  <label>
+                    Leave this field empty
+                    <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+                  </label>
+                </div>
                 <label className="block text-sm text-gray-300">
                   Work email
                   <input
@@ -1055,13 +1061,13 @@ export default function AnalyzerPage() {
                   disabled={isSubmittingLead}
                   className="w-full rounded-lg bg-emerald-400 py-3 font-bold text-[#080D12] hover:bg-emerald-300 disabled:opacity-50"
                 >
-                  {isSubmittingLead ? "Saving..." : savings >= 1000 ? "Request a Meterline follow-up →" : savings < 50 ? "Sign up for price updates →" : "Submit details →"}
+                  {isSubmittingLead ? "Saving..." : savings >= 1000 ? "Request a Meterline follow-up →" : savings < 50 ? "Register interest →" : "Submit details →"}
                 </button>
                 {leadError && <p role="alert" className="text-sm text-red-400">{leadError}</p>}
                 {leadStatus && <p role="status" className="text-sm text-emerald-300">{leadStatus}</p>}
               </form>
               <p className="text-xs text-gray-500">
-                Your contact details are stored securely for follow-up and are not included in public report links.
+                Your contact details are stored in Upstash for up to one year and are not included in public report links.
               </p>
             </section>
           </section>
