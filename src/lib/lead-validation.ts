@@ -35,7 +35,7 @@ export function validateLeadInput(value: unknown):
     if (typeof input.reportUrl !== "string" || input.reportUrl.length > 4096) return { success: false, error: "Invalid report link." };
     try {
       const parsed = new URL(input.reportUrl);
-      if (parsed.protocol !== "https:" || !/^credex-cost-optimizer(?:-[a-z0-9-]+)?\.vercel\.app$/i.test(parsed.hostname) || parsed.pathname.split("/").filter(Boolean)[0] !== "report") return { success: false, error: "Invalid report link." };
+      if (parsed.protocol !== "https:" || parsed.hostname !== "credex-cost-optimizer.vercel.app" || parsed.pathname.split("/").filter(Boolean)[0] !== "report") return { success: false, error: "Invalid report link." };
       reportUrl = parsed.toString();
     } catch { return { success: false, error: "Invalid report link." }; }
   }
