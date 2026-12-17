@@ -407,6 +407,7 @@ export default function AnalyzerPage() {
           role: leadRole,
           spendBand: leadSpendBand,
           consent: leadConsent,
+          reportUrl: shareUrl,
           website: String(new FormData(e.currentTarget).get("website") ?? ""),
         }),
       });

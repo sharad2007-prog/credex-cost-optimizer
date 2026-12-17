@@ -82,7 +82,7 @@ function redact(value: unknown, secrets: string[]): string {
     .slice(0, 300);
 }
 
-async function sendConfirmationEmail(email: string): Promise<EmailResult> {
+async function sendConfirmationEmail(email: string, reportUrl?: string): Promise<EmailResult> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
   if (!apiKey || !from) {
@@ -102,8 +102,8 @@ async function sendConfirmationEmail(email: string): Promise<EmailResult> {
         from,
         to: [email],
         subject: "Your TokenWise cost analysis request",
-        text: "Thanks for sharing your AI workload details with TokenWise. We have received your request and will follow up if appropriate. You can revisit TokenWise at https://credex-cost-optimizer.vercel.app.",
-        html: "<p>Thanks for sharing your AI workload details with TokenWise.</p><p>We have received your request and will follow up if appropriate.</p><p><a href=\"https://credex-cost-optimizer.vercel.app\">Visit TokenWise</a></p>",
+        text: `Thanks for sharing your AI workload details with TokenWise. We have received your request. ${reportUrl ? `View your cost report: ${reportUrl}` : "You can revisit TokenWise at https://credex-cost-optimizer.vercel.app."}`,
+        html: `<p>Thanks for sharing your AI workload details with TokenWise.</p><p>We have received your request.</p>${reportUrl ? `<p><a href="${reportUrl}">View your cost report</a></p>` : `<p><a href="https://credex-cost-optimizer.vercel.app">Visit TokenWise</a></p>`}`
       }),
       cache: "no-store",
     });
@@ -164,6 +164,6 @@ export async function POST(request: Request) {
     }, { status });
   }
 
-  const emailResult = await sendConfirmationEmail(validation.data.email);
+  const emailResult = await sendConfirmationEmail(validation.data.email, validation.data.reportUrl);
   return NextResponse.json({ success: true, ...emailResult, leadId: saved.leadId });
 }
