@@ -109,6 +109,10 @@ Copy `.env.example` to `.env.local` and fill in all three values:
 GEMINI_API_KEY=your_gemini_api_key
 UPSTASH_REDIS_REST_URL=https://your-database.upstash.io
 UPSTASH_REDIS_REST_TOKEN=your_upstash_rest_token
+
+# Optional lead-capture confirmation email (Resend)
+RESEND_API_KEY=your_resend_api_key
+RESEND_FROM_EMAIL=TokenWise <hello@your-verified-domain.com>
 ```
 
 Get the Gemini key from [Google AI Studio](https://aistudio.google.com/) and create a Redis database at [Upstash](https://upstash.com/) for shared rate limiting and the daily request-budget guard.
@@ -154,6 +158,14 @@ Create a production build:
 ```bash
 npm run build
 ```
+
+## Lead Capture
+
+- Collects work email, optional company, role, and monthly AI spend band after a cost analysis.
+- Stores lead records in the configured Upstash Redis database for up to one year; the index retains the latest 10,000 lead keys.
+- Applies a five-submission-per-IP-per-hour limit and validates all fields server-side.
+- Sends a confirmation email through Resend when `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL` are configured. Without these optional values, the lead is still stored and the UI clearly reports that email confirmation is not enabled.
+- Public report URLs do not include lead contact details.
 
 ## Cost Calculation
 
