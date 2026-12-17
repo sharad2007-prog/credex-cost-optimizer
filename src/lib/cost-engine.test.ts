@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { modelPricing, calculateMonthlyCost } from "./cost-engine";
+import { modelPricing, calculateMonthlyCost, calculateProviderAwareSavings } from "./cost-engine";
 
 const get = (id: string) => {
   const model = modelPricing.find((item) => item.id === id);
@@ -60,5 +60,39 @@ describe("modelPricing catalogue", () => {
       expect(m.outputPrice).toBeGreaterThan(0);
       expect(m.sourceUrl).toMatch(/^https:\/\//);
     }
+  });
+});
+
+describe("calculateProviderAwareSavings", () => {
+  it("applies cached-input and batch rates to separate traffic shares", () => {
+    const result = calculateProviderAwareSavings({
+      requests: 1000, inputTokens: 1000, outputTokens: 500,
+      repeatedPrefixShare: 50, batchEligibleShare: 40,
+      pricing: get("gpt-6-2-sol"),
+    });
+    expect(result.baselineCost).toBeCloseTo(7);
+    expect(result.batchingSavings).toBeCloseTo(1.4);
+    expect(result.cachingSavings).toBeCloseTo(0.57);
+    expect(result.estimatedCostAfterProviderDiscounts).toBeCloseTo(5.03);
+  });
+
+  it("does not invent cache or batch savings for unsupported providers", () => {
+    const result = calculateProviderAwareSavings({
+      requests: 1000, inputTokens: 1000, outputTokens: 500,
+      repeatedPrefixShare: 80, batchEligibleShare: 90,
+      pricing: get("claude-sonnet-5-5"),
+    });
+    expect(result.cachingSavings).toBe(0);
+    expect(result.batchingSavings).toBe(0);
+    expect(result.cachingSupported).toBe(false);
+    expect(result.batchingSupported).toBe(false);
+  });
+
+  it("rejects shares outside zero to one hundred", () => {
+    expect(() => calculateProviderAwareSavings({
+      requests: 10, inputTokens: 10, outputTokens: 10,
+      repeatedPrefixShare: 101, batchEligibleShare: 0,
+      pricing: get("gpt-6-2-sol"),
+    })).toThrow();
   });
 });

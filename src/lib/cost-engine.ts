@@ -8,14 +8,17 @@ export type ModelPricing = {
   sourceUrl: string;
   lastVerified: string;
   pricingNote?: string;
+  cachedInputPrice?: number;
+  batchInputPrice?: number;
+  batchOutputPrice?: number;
 };
 
 const checked = "2026-12-17";
 
 export const modelPricing: ModelPricing[] = [
   { id: "gpt-6-2-astra", name: "GPT-6.2 Astra", provider: "OpenAI", tier: "flagship", inputPrice: 8, outputPrice: 40, sourceUrl: "https://developers.openai.com/api/docs/pricing", lastVerified: checked },
-  { id: "gpt-6-2-sol", name: "GPT-6.2 Sol", provider: "OpenAI", tier: "mid-tier", inputPrice: 2, outputPrice: 10, sourceUrl: "https://developers.openai.com/api/docs/pricing", lastVerified: checked },
-  { id: "gpt-6-luna", name: "GPT-6 Luna", provider: "OpenAI", tier: "smallest", inputPrice: 0.1, outputPrice: 0.5, sourceUrl: "https://developers.openai.com/api/docs/pricing", lastVerified: checked },
+  { id: "gpt-6-2-sol", name: "GPT-6.2 Sol", provider: "OpenAI", tier: "mid-tier", inputPrice: 2, outputPrice: 10, cachedInputPrice: 0.1, batchInputPrice: 1, batchOutputPrice: 5, sourceUrl: "https://developers.openai.com/api/docs/pricing", lastVerified: checked },
+  { id: "gpt-6-luna", name: "GPT-6 Luna", provider: "OpenAI", tier: "smallest", inputPrice: 0.1, outputPrice: 0.5, cachedInputPrice: 0.01, batchInputPrice: 0.05, batchOutputPrice: 0.25, sourceUrl: "https://developers.openai.com/api/docs/pricing", lastVerified: checked },
 
   { id: "claude-fable-5-2", name: "Claude Fable 5.2", provider: "Anthropic", tier: "flagship", inputPrice: 8, outputPrice: 40, sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing", lastVerified: checked },
   { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5", provider: "Anthropic", tier: "mid-tier", inputPrice: 2, outputPrice: 10, sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing", lastVerified: checked },
@@ -47,4 +50,49 @@ export function calculateMonthlyCost(
   const inputCost = (requests * inputTokens * pricing.inputPrice) / 1_000_000;
   const outputCost = (requests * outputTokens * pricing.outputPrice) / 1_000_000;
   return { inputCost, outputCost, totalCost: inputCost + outputCost };
+}
+
+
+export type WorkloadOptimizationInput = {
+  requests: number;
+  inputTokens: number;
+  outputTokens: number;
+  repeatedPrefixShare: number;
+  batchEligibleShare: number;
+  pricing: ModelPricing;
+};
+
+export function calculateProviderAwareSavings(input: WorkloadOptimizationInput) {
+  const { requests, inputTokens, outputTokens, repeatedPrefixShare, batchEligibleShare, pricing } = input;
+  const percentages = [repeatedPrefixShare, batchEligibleShare];
+  if (![requests, inputTokens, outputTokens].every((v) => Number.isSafeInteger(v) && v > 0) ||
+      !percentages.every((v) => Number.isFinite(v) && v >= 0 && v <= 100)) {
+    throw new Error("Workload values must be positive whole numbers and shares must be between 0 and 100.");
+  }
+
+  const baseline = calculateMonthlyCost(requests, inputTokens, outputTokens, pricing).totalCost;
+  const batchShare = pricing.batchInputPrice !== undefined && pricing.batchOutputPrice !== undefined
+    ? batchEligibleShare / 100 : 0;
+  const nonBatchShare = 1 - batchShare;
+  const batchSavings = requests * batchShare * (
+    inputTokens * (pricing.inputPrice - (pricing.batchInputPrice ?? pricing.inputPrice)) +
+    outputTokens * (pricing.outputPrice - (pricing.batchOutputPrice ?? pricing.outputPrice))
+  ) / 1_000_000;
+
+  // Apply caching only to non-batched traffic to prevent overlapping discounts.
+  const cacheShare = pricing.cachedInputPrice !== undefined
+    ? (repeatedPrefixShare / 100) * nonBatchShare : 0;
+  const cachingSavings = requests * inputTokens * cacheShare *
+    (pricing.inputPrice - (pricing.cachedInputPrice ?? pricing.inputPrice)) / 1_000_000;
+
+  return {
+    baselineCost: baseline,
+    cachingSavings,
+    batchingSavings: batchSavings,
+    totalSavings: cachingSavings + batchSavings,
+    estimatedCostAfterProviderDiscounts: Math.max(0, baseline - cachingSavings - batchSavings),
+    cachingSupported: pricing.cachedInputPrice !== undefined,
+    batchingSupported: pricing.batchInputPrice !== undefined && pricing.batchOutputPrice !== undefined,
+    note: "Cache savings apply to repeated-prefix input tokens on non-batched traffic; batch savings apply only to batch-eligible traffic. Provider features without verified catalogue rates are not discounted.",
+  };
 }

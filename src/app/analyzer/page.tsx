@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   modelPricing,
   calculateMonthlyCost,
+  calculateProviderAwareSavings,
 } from "@/lib/cost-engine";
 import { getRecommendation } from "@/lib/recommendation-engine";
 import { calculateOptimization } from "@/lib/optimization-engine";
@@ -42,7 +43,7 @@ type WorkloadLine = {
 type MultiLineResult = {
   currentTotal: number;
   comparison: { name: string; totalCost: number }[];
-  lineCosts: { id: string; name: string; modelName: string; totalCost: number }[];
+  lineCosts: { id: string; name: string; modelName: string; totalCost: number; cachingSavings: number; batchingSavings: number; optimizedCost: number; cachingSupported: boolean; batchingSupported: boolean }[];
 };
 
 
@@ -120,7 +121,23 @@ export default function AnalyzerPage() {
     const lineCosts = allLines.map((line) => {
       const model = modelPricing.find((item) => item.id === line.modelId)!;
       const cost = calculateMonthlyCost(Number(line.requests), Number(line.inputTokens), Number(line.outputTokens), model);
-      return { id: line.id, name: line.name, modelName: model.name, totalCost: cost.totalCost };
+      const providerSavings = calculateProviderAwareSavings({
+        requests: Number(line.requests),
+        inputTokens: Number(line.inputTokens),
+        outputTokens: Number(line.outputTokens),
+        repeatedPrefixShare: "repeatedPrefixShare" in line ? Number(line.repeatedPrefixShare) : 0,
+        batchEligibleShare: "batchEligibleShare" in line ? Number(line.batchEligibleShare) : 0,
+        pricing: model,
+      });
+      return {
+        id: line.id, name: line.name, modelName: model.name,
+        totalCost: cost.totalCost,
+        cachingSavings: providerSavings.cachingSavings,
+        batchingSavings: providerSavings.batchingSavings,
+        optimizedCost: providerSavings.estimatedCostAfterProviderDiscounts,
+        cachingSupported: providerSavings.cachingSupported,
+        batchingSupported: providerSavings.batchingSupported,
+      };
     });
     const comparison = modelPricing.map((model) => ({
       name: model.name,
@@ -530,12 +547,12 @@ export default function AnalyzerPage() {
             <div className="space-y-4 rounded-xl border border-emerald-400/30 p-5">
               <div><p className="text-sm text-gray-400">Combined current monthly cost</p><p className="mt-1 text-3xl font-bold text-emerald-400">${multiLineResult.currentTotal.toFixed(2)}</p></div>
               <div><h3 className="font-semibold">Per-workload cost breakdown</h3>
-                {multiLineResult.lineCosts.map((line) => <div key={line.id} className="flex justify-between gap-3 border-b border-white/10 py-3 text-sm"><span>{line.name} · {line.modelName}</span><strong>${line.totalCost.toFixed(2)}</strong></div>)}
+                {multiLineResult.lineCosts.map((line) => <div key={line.id} className="flex justify-between gap-3 border-b border-white/10 py-3 text-sm"><span>{line.name} · {line.modelName}</span><strong>${line.totalCost.toFixed(2)}</strong><p className="text-xs text-gray-500">Provider-aware estimate after cache/batch: ${line.optimizedCost.toFixed(2)} · Cache savings: ${line.cachingSavings.toFixed(2)} · Batch savings: ${line.batchingSavings.toFixed(2)}{!line.cachingSupported && !line.batchingSupported ? " · Provider rates not configured" : ""}</p></div>)}
               </div>
               <div><h3 className="font-semibold">If all workloads used one model</h3>
                 {multiLineResult.comparison.slice(0, 5).map((model) => <div key={model.name} className="flex justify-between gap-3 border-b border-white/10 py-3 text-sm"><span>{model.name}</span><strong>${model.totalCost.toFixed(2)}</strong></div>)}
               </div>
-              <p className="text-xs text-gray-500">Comparison assumes every workload could use the same model. Validate task quality, latency, caching and batch eligibility before switching. The percentages above are captured as workload metadata and are not yet applied as discounts.</p>
+              <p className="text-xs text-gray-500">Comparison assumes every workload could use the same model. Validate task quality, latency, caching and batch eligibility before switching. Cache and batch estimates use provider-specific rates only where configured. Cache is applied to repeated-prefix traffic outside the batch-eligible share, so the same traffic is not discounted twice. Unsupported provider rates produce zero estimated savings.</p>
             </div>
           )}
         </section>
