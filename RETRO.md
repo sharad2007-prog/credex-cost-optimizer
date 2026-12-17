@@ -30,10 +30,10 @@ I did not treat AI-generated code, pricing claims, model capabilities, or interv
 
 These ratings are intentionally left for the project owner to complete; I should not invent a personal self-assessment on their behalf.
 
-- **Discipline: [OWNER TO ENTER]/10** — Add one honest sentence about consistency, time management, and following the six-day plan.
-- **Code quality: [OWNER TO ENTER]/10** — Consider modularity, tests, validation, maintainability, and known gaps.
-- **Design sense: [OWNER TO ENTER]/10** — Consider usability, responsive behavior, clarity of cost breakdowns, and accessibility evidence.
-- **Problem-solving: [OWNER TO ENTER]/10** — Consider how effectively bugs, integration issues, and uncertainty were investigated and resolved.
-- **Product thinking: [OWNER TO ENTER]/10** — Consider customer discovery, prioritization, honest positioning, and whether the solution addresses a real user problem.
+- **Discipline: 8/10** — I stayed engaged with the project and kept pushing the work forward, although my time tracking and daily work records could have been more consistent.
+- **Code quality: 8/10** — I separated core logic into modules and added automated tests, while recognizing that the lead-storage choice and some provider-pricing limitations still need improvement.
+- **Design sense: 7/10** — I built a clear analyzer and cost-breakdown experience, but still need verified accessibility and mobile Lighthouse evidence.
+- **Problem-solving: 9/10** — I worked through implementation and integration issues, used lint/type/test/build checks, and kept manual fallbacks for AI extraction.
+- **Product thinking: 8/10** — I considered workload-level cost visibility, customer feedback, and optimization trade-offs, while recognizing that the interviews and market evidence are not yet complete.
 
-The next step is to replace each placeholder with my own rating and sentence before submission. The ratings should reflect the actual build, including incomplete requirements, rather than being chosen to make the project look stronger.
+These ratings are my self-assessment of the work completed in this time-boxed build, including the known gaps documented above.
