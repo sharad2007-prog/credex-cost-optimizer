@@ -26,39 +26,25 @@ type ParsedWorkload = {
   avgOutputTokens: number;
 };
 
-function readSavedDraft(): Record<string, unknown> {
-  if (typeof window === "undefined") return {};
-  try {
-    const rawDraft = window.localStorage.getItem("tokenwise-analyzer-draft-v1");
-    return rawDraft ? JSON.parse(rawDraft) as Record<string, unknown> : {};
-  } catch {
-    window.localStorage.removeItem("tokenwise-analyzer-draft-v1");
-    return {};
-  }
-}
-
 export default function AnalyzerPage() {
-  const [savedDraft] = useState<Record<string, unknown>>(() => readSavedDraft());
-  const [useCase, setUseCase] = useState(
-    typeof savedDraft.useCase === "string" ? savedDraft.useCase : ""
-  );
-  const [requests, setRequests] = useState(typeof savedDraft.requests === "string" ? savedDraft.requests : "100000");
-  const [inputTokens, setInputTokens] = useState(typeof savedDraft.inputTokens === "string" ? savedDraft.inputTokens : "1000");
-  const [outputTokens, setOutputTokens] = useState(typeof savedDraft.outputTokens === "string" ? savedDraft.outputTokens : "500");
-  const [currentModel, setCurrentModel] = useState(typeof savedDraft.currentModel === "string" ? savedDraft.currentModel : "gpt-4o");
-  const [priority, setPriority] = useState<Priority>(typeof savedDraft.priority === "string" && ["cost", "balanced", "quality", "speed"].includes(savedDraft.priority) ? savedDraft.priority as Priority : "balanced");
+  const [useCase, setUseCase] = useState("");
+  const [requests, setRequests] = useState("100000");
+  const [inputTokens, setInputTokens] = useState("1000");
+  const [outputTokens, setOutputTokens] = useState("500");
+  const [currentModel, setCurrentModel] = useState("gpt-4o");
+  const [priority, setPriority] = useState<Priority>("balanced");
 
   // Gemini AI workload intake
-  const [workloadDescription, setWorkloadDescription] = useState(typeof savedDraft.workloadDescription === "string" ? savedDraft.workloadDescription : "");
+  const [workloadDescription, setWorkloadDescription] = useState("");
   const [isParsing, setIsParsing] = useState(false);
   const [parseError, setParseError] = useState("");
   const [parseMessage, setParseMessage] = useState("");
 
-  const [cachingPercent, setCachingPercent] = useState(typeof savedDraft.cachingPercent === "number" ? savedDraft.cachingPercent : 10);
-  const [batchingPercent, setBatchingPercent] = useState(typeof savedDraft.batchingPercent === "number" ? savedDraft.batchingPercent : 5);
-  const [routingPercent, setRoutingPercent] = useState(typeof savedDraft.routingPercent === "number" ? savedDraft.routingPercent : 20);
+  const [cachingPercent, setCachingPercent] = useState(10);
+  const [batchingPercent, setBatchingPercent] = useState(5);
+  const [routingPercent, setRoutingPercent] = useState(20);
   const [committedDiscountPercent, setCommittedDiscountPercent] =
-    useState(typeof savedDraft.committedDiscountPercent === "number" ? savedDraft.committedDiscountPercent : 10);
+    useState(10);
 
   const [results, setResults] = useState<CostResult[] | null>(null);
 
@@ -70,8 +56,41 @@ export default function AnalyzerPage() {
 
   const [shareUrl, setShareUrl] = useState("");
 
-  // Save the visitor's draft locally; no personal data is stored.
+  // Restore local draft asynchronously after mount to avoid hydration mismatch.
+  const [draftRestored, setDraftRestored] = useState(false);
+
   useEffect(() => {
+    const restoreDraft = () => {
+      try {
+        const rawDraft = window.localStorage.getItem("tokenwise-analyzer-draft-v1");
+        if (rawDraft) {
+          const draft: Record<string, unknown> = JSON.parse(rawDraft);
+          if (typeof draft.useCase === "string") setUseCase(draft.useCase);
+          if (typeof draft.requests === "string") setRequests(draft.requests);
+          if (typeof draft.inputTokens === "string") setInputTokens(draft.inputTokens);
+          if (typeof draft.outputTokens === "string") setOutputTokens(draft.outputTokens);
+          if (typeof draft.currentModel === "string") setCurrentModel(draft.currentModel);
+          if (typeof draft.priority === "string" && ["cost", "balanced", "quality", "speed"].includes(draft.priority)) {
+            setPriority(draft.priority as Priority);
+          }
+          if (typeof draft.workloadDescription === "string") setWorkloadDescription(draft.workloadDescription);
+          if (typeof draft.cachingPercent === "number") setCachingPercent(draft.cachingPercent);
+          if (typeof draft.batchingPercent === "number") setBatchingPercent(draft.batchingPercent);
+          if (typeof draft.routingPercent === "number") setRoutingPercent(draft.routingPercent);
+          if (typeof draft.committedDiscountPercent === "number") setCommittedDiscountPercent(draft.committedDiscountPercent);
+        }
+      } catch {
+        window.localStorage.removeItem("tokenwise-analyzer-draft-v1");
+      } finally {
+        setDraftRestored(true);
+      }
+    };
+
+    window.setTimeout(restoreDraft, 0);
+  }, []);
+
+  useEffect(() => {
+    if (!draftRestored) return;
     try {
       window.localStorage.setItem(
         "tokenwise-analyzer-draft-v1",
