@@ -38,6 +38,16 @@ describe("validateLeadInput", () => {
     expect(validateLeadInput({ ...validLead, company: "x".repeat(101) }).success).toBe(false);
   });
 
+  it("accepts a report link on the TokenWise domain", () => {
+    const result = validateLeadInput({ ...validLead, reportUrl: "https://credex-cost-optimizer.vercel.app/report/abc?data=%7B%7D" });
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.reportUrl).toContain("/report/abc");
+  });
+
+  it("rejects external report links", () => {
+    expect(validateLeadInput({ ...validLead, reportUrl: "https://example.com/report/abc" }).success).toBe(false);
+  });
+
   it("rejects non-object payloads", () => {
     expect(validateLeadInput(null).success).toBe(false);
   });
