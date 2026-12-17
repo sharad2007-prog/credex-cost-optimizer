@@ -108,6 +108,8 @@ function redact(value: unknown, secrets: string[]): string {
   return secrets
     .filter(Boolean)
     .reduce((text, secret) => text.split(secret).join("[redacted]"), value)
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]")
+    .replace(/\bre_[A-Za-z0-9_]+\b/g, "[key]")
     .slice(0, 300);
 }
 
