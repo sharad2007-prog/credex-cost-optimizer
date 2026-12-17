@@ -35,7 +35,7 @@ async function saveLead(ipAddress: string, lead: {
   const rateKey = `tokenwise:lead:rate:${ipHash}`;
 
   try {
-    const rateResponse = await fetch(`${redisUrl.replace(/\\/$/, "")}/pipeline`, {
+    const rateResponse = await fetch(`${(redisUrl.endsWith("/") ? redisUrl.slice(0, -1) : redisUrl)}/pipeline`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${redisToken}`,
@@ -65,7 +65,7 @@ async function saveLead(ipAddress: string, lead: {
     }
 
     const response = await fetch(
-      `${supabaseUrl.replace(/\\/$/, "")}/rest/v1/leads?select=id`,
+      `${(supabaseUrl.endsWith("/") ? supabaseUrl.slice(0, -1) : supabaseUrl)}/rest/v1/leads?select=id`,
       {
         method: "POST",
         headers: {
@@ -109,8 +109,6 @@ function redact(value: unknown, secrets: string[]): string {
   return secrets
     .filter(Boolean)
     .reduce((text, secret) => text.split(secret).join("[redacted]"), value)
-    .replace(/[^\\s<>()"'\x60]+@[^\\s<>()"'\x60]+/g, "[email]")
-    .replace(/\\bre_[A-Za-z0-9_]+/g, "[key]")
     .slice(0, 300);
 }
 
