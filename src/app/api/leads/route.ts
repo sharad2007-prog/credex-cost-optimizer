@@ -82,7 +82,7 @@ function redact(value: unknown, secrets: string[]): string {
     .slice(0, 300);
 }
 
-async function sendConfirmationEmail(email: string): Promise<EmailResult> {
+async function sendConfirmationEmail(email: string, reportUrl?: string): Promise<EmailResult> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
   if (!apiKey || !from) {
@@ -164,6 +164,6 @@ export async function POST(request: Request) {
     }, { status });
   }
 
-  const emailResult = await sendConfirmationEmail(validation.data.email);
+  const emailResult = await sendConfirmationEmail(validation.data.email, validation.data.reportUrl);
   return NextResponse.json({ success: true, ...emailResult, leadId: saved.leadId });
 }
