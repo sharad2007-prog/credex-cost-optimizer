@@ -15,6 +15,7 @@ export type ValidLeadInput = {
   role: string;
   spendBand: LeadSpendBand;
   consent: true;
+  reportUrl?: string;
 };
 
 export function validateLeadInput(value: unknown):
@@ -29,6 +30,15 @@ export function validateLeadInput(value: unknown):
   const company = typeof input.company === "string" ? input.company.trim() : "";
   const role = typeof input.role === "string" ? input.role.trim() : "";
   const spendBand = input.spendBand;
+  let reportUrl: string | undefined;
+  if (input.reportUrl !== undefined) {
+    if (typeof input.reportUrl !== "string" || input.reportUrl.length > 4096) return { success: false, error: "Invalid report link." };
+    try {
+      const parsed = new URL(input.reportUrl);
+      if (parsed.protocol !== "https:" || parsed.pathname.split("/").filter(Boolean)[0] !== "report") return { success: false, error: "Invalid report link." };
+      reportUrl = parsed.toString();
+    } catch { return { success: false, error: "Invalid report link." }; }
+  }
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (email.length > 254 || !emailPattern.test(email)) {
@@ -55,6 +65,7 @@ export function validateLeadInput(value: unknown):
       role,
       spendBand: spendBand as LeadSpendBand,
       consent: true,
+      ...(reportUrl ? { reportUrl } : {}),
     },
   };
 }
