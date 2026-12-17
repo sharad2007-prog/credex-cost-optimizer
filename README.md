@@ -28,7 +28,7 @@ TokenWise helps developers estimate monthly LLM API spending across multiple wor
 - **Model comparison:** compare supported catalogue models and view three lower-price alternatives per workload. Tier labels are price-positioning guidance, not independently verified quality benchmarks.
 - **Optimization simulator:** estimate sequential savings from caching, batching, model routing, and committed capacity. Per-lever dollar contributions are shown; assumptions are estimates, not guaranteed provider discounts.
 - **Reports:** generate shareable report URLs with monthly and annualized estimates. Report pages have dynamic Open Graph/Twitter metadata. Report details are URL-encoded, not persisted in a report database.
-- **Lead capture:** collect work email, optional company, role, and spend band; validate and rate-limit submissions; store records in Supabase Postgres; optionally send a report-specific confirmation email through Resend.
+- **Lead capture:** collect work email, optional company, role, and spend band; validate and rate-limit submissions; optionally send a report-specific confirmation email through Resend.
 
 ## Quick start
 
@@ -37,7 +37,6 @@ TokenWise helps developers estimate monthly LLM API spending across multiple wor
 - npm
 - Gemini API key for AI intake
 - Upstash Redis REST database for shared AI rate limiting and the daily request-budget guard
-- Supabase project with the `public.leads` table for lead persistence
 
 ### Install
 ```bash
@@ -53,15 +52,13 @@ Copy `.env.example` to `.env.local` and set server-side values:
 GEMINI_API_KEY=your_gemini_api_key
 UPSTASH_REDIS_REST_URL=https://your-database.upstash.io
 UPSTASH_REDIS_REST_TOKEN=your_upstash_rest_token
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_SECRET_KEY=your_server_only_supabase_secret
 
 # Optional: transactional email through Resend
 RESEND_API_KEY=your_resend_api_key
 RESEND_FROM_EMAIL=TokenWise <hello@your-verified-domain.com>
 ```
 
-Get a Gemini key from [Google AI Studio](https://aistudio.google.com/), Redis REST credentials from [Upstash](https://upstash.com/), and the project URL plus a server-only secret key from [Supabase](https://supabase.com/). Keep `SUPABASE_SECRET_KEY` out of browser code and never add a `NEXT_PUBLIC_` prefix. Resend values are optional; sending to arbitrary recipients requires a verified sender domain. Never commit `.env.local`.
+Get a Gemini key from [Google AI Studio](https://aistudio.google.com/) and Redis REST credentials from [Upstash](https://upstash.com/). Resend values are optional; sending to arbitrary recipients requires a verified sender domain. Never commit `.env.local`.
 
 If the Redis variables are absent or Redis is unavailable, AI intake fails closed; manual analysis remains available.
 
@@ -88,11 +85,11 @@ The current documented automated suite has 43 unit test cases across five files.
 2. **Browser-persisted drafts, URL-based reports:** local storage restores an analyzer draft without requiring account creation. Share reports are portable, but URL payloads are not private storage and can be long; reports are not centrally revocable or retained in a database.
 3. **Price comparison before quality claims:** the catalogue can calculate costs consistently, but there are no standardized task-specific quality or latency benchmarks. The UI therefore presents price alternatives and caveats instead of claiming measured quality equivalence.
 4. **Sequential optimization estimates:** each saving is applied to the remaining cost in a documented order to avoid simply adding overlapping percentages. This is easier to explain but remains a scenario model, not a provider-side execution engine.
-5. **Separate rate limiting from durable lead storage:** Upstash provides shared serverless rate limiting and a conservative daily AI-call reservation guard. Supabase Postgres stores validated lead records; the server-only secret is used only by the lead API route.
+5. **Redis-backed guard and lead storage:** Upstash provides shared serverless rate limiting and a conservative daily AI-call reservation guard with little operational setup. It is not one of the assignment's listed persistent lead-database choices; replacing lead storage with an approved SQL/managed database remains a compliance improvement.
 
 ## Lead capture and data handling
 
-Lead records are stored in the Supabase `public.leads` table. The endpoint applies server-side validation and a five-submission-per-IP-per-hour limit using Upstash Redis. Row Level Security remains enabled; inserts use the server-only Supabase secret key. The AI intake guard allows up to ten requests per IP per hour and reserves $0.05 per accepted call against a $5 UTC-day reservation budget. This is a conservative reservation ceiling, not live provider invoice metering. Public report URLs omit lead contact details.
+Lead records are stored in Upstash Redis for up to one year, with an index capped at the latest 10,000 records. The endpoint applies server-side validation and a five-submission-per-IP-per-hour limit. The AI intake guard allows up to ten requests per IP per hour and reserves $0.05 per accepted call against a $5 UTC-day reservation budget. This is a conservative reservation ceiling, not live provider invoice metering. Public report URLs omit lead contact details.
 
 ## Pricing and recommendation caveats
 
@@ -100,6 +97,7 @@ Prices are configured reference values in USD per million tokens. See [PRICING_S
 
 ## Known limitations to disclose
 
+- Lead records currently use Upstash Redis; the assignment's preferred persistent database list names Supabase, Firebase, Cloudflare D1, Neon, or Postgres. This should be migrated before claiming full backend compliance.
 - The three customer conversations are documented in [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), based on the project owner's confirmation that they genuinely took place. Exact durations and some participant details were not recorded, so they are not claimed as verified 10–15-minute interviews.
 - Model quality and latency are not benchmarked. Optimization levers are estimates and do not configure provider accounts.
 - Shareable reports are encoded in URLs rather than stored in a report database.
