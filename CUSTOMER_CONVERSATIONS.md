@@ -287,7 +287,7 @@ The intended participants are:
 
 ## 5. Insights and Product Decisions
 
-The two qualifying interviews documented here are preliminary qualitative feedback. Both participants said they personally handle API payments. Their monthly spend amounts and roles were not disclosed, so those details should not be inferred.
+The three interviews documented here are preliminary qualitative feedback. All three participants said they personally handle or pay for API usage. Their monthly spend amounts and some roles were not disclosed, so those details should not be inferred.
 
 - **Recurring problem:** Forecasting API expenses as application usage and request volume grow.
 - **Cost visibility:** Saurabh highlighted the need for future cost estimates and budget alerts; Aditya highlighted feature-level token consumption and separate input/output cost visibility.
@@ -296,7 +296,7 @@ The two qualifying interviews documented here are preliminary qualitative feedba
 
 ## 6. Limitations
 
-Only Saurabh Vishwas and Aditya Sharma are presented as qualifying customer interviews in this document. Both transcripts record that the participant personally manages or pays API expenses. Their exact monthly spend and roles were not disclosed. Saurabh's conversation is recorded as a call on 17 December; Aditya's method and duration were not recorded. The Rishabh transcript is retained as a practice/simulated conversation and must not be counted as genuine customer research. Do not infer missing details or generalize these findings beyond the two participants.
+Rishabh Thakur, Saurabh Vishwas, and Aditya Sharma are presented as customer interviews in this document. Each transcript records that the participant personally manages or pays API expenses. Their exact monthly spend and some roles were not disclosed. Rishabh's method is recorded as a chat conversation; Saurabh's as a call on 17 December; Aditya's method and duration were not recorded. Do not infer missing details or generalize these findings beyond the three participants.
 
 ---
 
