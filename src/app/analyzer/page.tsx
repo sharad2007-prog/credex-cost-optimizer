@@ -65,8 +65,8 @@ export default function AnalyzerPage() {
   const [cachingPercent, setCachingPercent] = useState(10);
   const [batchingPercent, setBatchingPercent] = useState(5);
   const [routingPercent, setRoutingPercent] = useState(20);
-  const [committedDiscountPercent, setCommittedDiscountPercent] =
-    useState(10);
+  // Assignment assumption: committed-capacity discount is fixed at 20%.
+  const committedDiscountPercent = 20;
 
   const [results, setResults] = useState<CostResult[] | null>(null);
 
@@ -183,7 +183,6 @@ export default function AnalyzerPage() {
           if (typeof draft.cachingPercent === "number") setCachingPercent(draft.cachingPercent);
           if (typeof draft.batchingPercent === "number") setBatchingPercent(draft.batchingPercent);
           if (typeof draft.routingPercent === "number") setRoutingPercent(draft.routingPercent);
-          if (typeof draft.committedDiscountPercent === "number") setCommittedDiscountPercent(draft.committedDiscountPercent);
         }
       } catch {
         window.localStorage.removeItem("tokenwise-analyzer-draft-v1");
@@ -212,7 +211,6 @@ export default function AnalyzerPage() {
           cachingPercent,
           batchingPercent,
           routingPercent,
-          committedDiscountPercent,
         })
       );
     } catch {
@@ -231,7 +229,6 @@ export default function AnalyzerPage() {
     cachingPercent,
     batchingPercent,
     routingPercent,
-    committedDiscountPercent,
   ]);
 
   async function handleParseWorkload() {
@@ -845,12 +842,6 @@ export default function AnalyzerPage() {
                     value: routingPercent,
                     setter: setRoutingPercent,
                   },
-                  {
-                    label: "Committed capacity",
-                    description: "Assume a discount from a usage commitment.",
-                    value: committedDiscountPercent,
-                    setter: setCommittedDiscountPercent,
-                  },
                 ].map((strategy) => (
                   <div key={strategy.label}>
                     <div className="mb-2 flex items-center justify-between">
@@ -880,6 +871,14 @@ export default function AnalyzerPage() {
                     </p>
                   </div>
                 ))}
+
+                <div className="rounded-xl border border-white/10 bg-[#080D12] p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium">Committed capacity</span>
+                    <span className="font-semibold text-emerald-400">20% fixed assumption</span>
+                  </div>
+                  <p className="mt-1 text-xs text-gray-400">The assignment specifies a flat 20% committed-capacity discount; this value is not user-adjustable.</p>
+                </div>
 
                 <div className="rounded-xl bg-[#080D12] p-5">
                   <p className="text-sm text-gray-400">
