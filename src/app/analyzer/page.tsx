@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { leadStatusMessage } from "@/lib/confirmation-email";
 import {
-  modelPricing,
   selectableModelPricing,
   calculateMonthlyCost,
   calculateProviderAwareSavings,
@@ -131,7 +130,7 @@ export default function AnalyzerPage() {
       }
     }
     const lineCosts = allLines.map((line) => {
-      const model = modelPricing.find((item) => item.id === line.modelId)!;
+      const model = selectableModelPricing.find((item) => item.id === line.modelId)!;
       const cost = calculateMonthlyCost(Number(line.requests), Number(line.inputTokens), Number(line.outputTokens), model);
       const providerSavings = calculateProviderAwareSavings({
         requests: Number(line.requests),
@@ -353,7 +352,7 @@ export default function AnalyzerPage() {
 
   const currentResult = results?.find(
     (result) =>
-      modelPricing.find((model) => model.name === result.name)?.id ===
+      selectableModelPricing.find((model) => model.name === result.name)?.id ===
       currentModel
   );
 
