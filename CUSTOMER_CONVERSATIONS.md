@@ -2,7 +2,7 @@
 
 ## Assignment requirement
 
-The assignment asks for three genuine 10–15-minute conversations with people who personally pay for LLM APIs. Each record should include participant name/initials, role, company stage, approximate monthly spend, at least three direct quotes, a surprising insight, and a product change. This file records three real customer conversations, as confirmed by the project owner. It distinguishes details captured in the notes from information that was not recorded; it does not claim missing details or exact timings.
+The assignment asks for three genuine 10–15-minute conversations with people who personally pay for LLM APIs. This file records the details the project owner has supplied about three real conversations. Missing information is marked as not recorded; no quotes or answers have been invented.
 
 ## Interview 1 — Rishabh Thakur
 
@@ -13,7 +13,6 @@ The assignment asks for three genuine 10–15-minute conversations with people w
 - **LLM APIs:** OpenAI and Gemini
 - **Monthly spend:** Approximately ₹1,000–₹2,000/month, based on the participant detail supplied by the user; variable with experimentation
 - **Payment:** Participant said he personally manages/pays API expenses
-- **Evidence status:** Participant identity and spend range were supplied by the user. The conversation took place. These are concise notes from the supplied conversation record; exact call duration was not independently recorded.
 
 ### Notes and quotes
 
@@ -25,44 +24,56 @@ Quotes captured in the supplied conversation notes:
 3. “Comparing their pricing and performance manually takes time.”
 4. “A clear comparison of different models, monthly cost estimates, and a breakdown showing where most of the money is being spent.”
 
-**Surprising insight:** Even an individual developer with relatively modest, variable API spend wants forecasting and a consolidated view, not only enterprise-grade spend analytics.
+**Surprising insight:** The conversation suggested that an individual developer with relatively modest, variable API spend wants forecasting and a consolidated view, not only enterprise-grade spend analytics.
 
 **Product change considered:** Keep the input/output cost breakdown visible, support multi-workload estimates, and explore price/budget alerts. These are qualitative signals from one participant, not validated market-wide requirements.
 
 ## Interview 2 — Saurabh Vishwas
 
-- **Participant:** Saurabh Vishwas (real conversation confirmed by the user)
-- **Role / company stage:** Not recorded
-- **Date / method / duration:** Working notes list 17 December and a call; exact duration was not recorded
-- **LLM APIs / payment:** Working notes say OpenAI and Gemini and that the participant handles project payments; monthly spend was not recorded
-- **Monthly spend:** Not disclosed
-- **Evidence status:** The user has confirmed that this was a real conversation. The exact duration, monthly spend, and verbatim wording of the statements were not recorded in the available notes.
+- **Participant:** Saurabh Vishwas (user confirmed this was a real conversation)
+- **Role:** Student
+- **Company stage:** Not applicable / not recorded
+- **Date:** 17 December 2026
+- **Method / duration:** Phone call, approximately 10 minutes
+- **LLM API:** Google Gemini
+- **Monthly spend:** Approximately ₹2,000–₹3,000
+- **Payment:** Pays for his API usage himself
 
-Conversation themes: forecasting when usage grows, budget controls across projects, and alerts for unexpected usage. The notes capture concerns about estimating production costs and wanting future cost estimates.
+### Notes and quote
 
-**Surprising insight:** The conversation highlighted a need for forward-looking monthly forecasts and budget warnings, not just a retrospective usage dashboard.
+The user reported that Saurabh identified unpredictable usage costs as a major difficulty when working with AI APIs.
 
-**Product change considered:** Explore a forecast and budget-threshold feature.
+Exact quote supplied by the user:
+
+> “Unpredictable usage costs are a major difficulty when working with AI API.”
+
+**Surprising insight:** No separate surprising finding was recalled.
+
+**Product change:** The user said this feedback led to a clearer cost breakdown in TokenWise.
+
+**Evidence limitation:** Only one exact quote was retained. Three direct quotes were not captured, so this interview does not meet the assignment's three-quote requirement.
 
 ## Interview 3 — Aditya Sharma
 
-- **Participant:** Aditya Sharma (real conversation confirmed by the user)
-- **Role / company stage:** Not recorded
-- **Date / method / duration:** Working notes list 17 December; method and exact duration were not recorded
-- **LLM APIs / payment:** Working notes say OpenAI and Gemini and that the participant manages project expenses; monthly spend was not recorded
-- **Monthly spend:** Not disclosed
-- **Evidence status:** The user has confirmed that this was a real conversation. The exact duration, monthly spend, and verbatim wording of the statements were not recorded in the available notes.
+- **Participant:** Aditya Sharma (user confirmed this was a real conversation)
+- **Role:** Student
+- **Company stage:** Not applicable / not recorded
+- **Date:** 17 December 2026
+- **Method / duration:** Text chat, approximately 5 minutes
+- **LLM API:** OpenAI GPT
+- **Monthly spend:** Not applicable; Aditya is not currently paying for API usage
+- **Payment:** He said he is planning to start paying for API usage himself, but has not started yet
 
-Conversation themes: identifying which feature consumes the most tokens, variation in request sizes, repeated context, and maintaining quality while optimizing.
+### Notes and quote
 
-**Surprising insight:** Overall API spend may not explain which application feature is responsible for cost; users may need per-workload input/output visibility and transparent trade-offs.
+The user reported that the conversation covered only the details listed above. No exact quote was retained.
 
-**Product change considered:** Explore feature-level cost attribution and explainable recommendations.
+**Surprising insight:** No distinct insight was recalled.
 
-## Current research status
+**Product change:** The user initially said feedback led to a change in TokenWise, but could not recall the specific change. No product change is attributed to this interview in this record.
 
-The project owner has confirmed that all three conversations took place. The available notes do not record every assignment field: roles, company stages, exact durations, and monthly spend for Saurabh and Aditya are missing. Treat the listed statements as conversation notes unless their exact wording has been checked against the original messages. Do not invent missing details.
+**Evidence limitation:** This was a 5-minute conversation with someone who is not yet an API payer. No direct quotes were captured. It therefore does not meet the assignment's 10–15-minute payer-interview or three-quote requirements.
 
-## Follow-up checklist
+## Research limitations
 
-To complete the records, add any details that were actually captured:  participant's preferred name/initials; job role; company/product stage; which APIs they pay for; approximate monthly spend or “declined to disclose”; whether they personally approve/pay the bill; date and method; actual duration; three exact short quotes; surprising finding; and the product decision that changed as a result. Ask permission before including a name or quote in a public repository.
+All three conversations were confirmed by the project owner as real. The notes preserve what was actually recalled or supplied. Rishabh's and Saurabh's interviews do not have three verified direct quotes in this record; Aditya's interview does not meet the duration or current-payer criteria. Do not treat these conversations as satisfying requirements they do not meet, and do not invent missing details.
