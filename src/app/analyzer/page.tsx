@@ -77,6 +77,16 @@ export default function AnalyzerPage() {
 
   const [shareUrl, setShareUrl] = useState("");
 
+  const [leadEmail, setLeadEmail] = useState("");
+  const [leadCompany, setLeadCompany] = useState("");
+  const [leadRole, setLeadRole] = useState("");
+  const [leadSpendBand, setLeadSpendBand] = useState("100-1000");
+  const [leadConsent, setLeadConsent] = useState(false);
+  const [isSubmittingLead, setIsSubmittingLead] = useState(false);
+  const [leadStatus, setLeadStatus] = useState("");
+  const [leadError, setLeadError] = useState("");
+
+
   const [workloadLines, setWorkloadLines] = useState<WorkloadLine[]>([]);
   const [multiLineResult, setMultiLineResult] = useState<MultiLineResult | null>(null);
 
@@ -369,6 +379,45 @@ export default function AnalyzerPage() {
         committedDiscountPercent,
       })
     : null;
+
+  async function handleLeadSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setLeadError("");
+    setLeadStatus("");
+    setIsSubmittingLead(true);
+
+    try {
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: leadEmail,
+          company: leadCompany,
+          role: leadRole,
+          spendBand: leadSpendBand,
+          consent: leadConsent,
+          website: String(new FormData(e.currentTarget).get("website") ?? ""),
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Unable to save your details. Please try again.");
+      }
+      setLeadStatus(
+        result.emailSent
+          ? "Your details are saved. A confirmation email is on its way."
+          : "Your details are saved. Email confirmation is not configured yet."
+      );
+      setLeadEmail("");
+      setLeadCompany("");
+      setLeadRole("");
+      setLeadConsent(false);
+    } catch (error) {
+      setLeadError(error instanceof Error ? error.message : "Unable to save your details.");
+    } finally {
+      setIsSubmittingLead(false);
+    }
+  }
 
   function handleGenerateReport() {
     if (!optimization || !results) return;
@@ -912,6 +961,115 @@ export default function AnalyzerPage() {
                 )}
               </div>
             )}
+            <section className="space-y-5 rounded-2xl border border-emerald-400/30 bg-[#101820] p-6">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-widest text-emerald-400">
+                  {savings >= 1000 ? "Meterline consultation" : savings < 50 ? "Price alerts" : "Get your cost report"}
+                </p>
+                <h2 className="mt-2 text-2xl font-bold">
+                  {savings >= 1000
+                    ? "Explore your optimization opportunity"
+                    : savings < 50
+                      ? "Register interest in price alerts"
+                      : "Get updates about your AI costs"}
+                </h2>
+                <p className="mt-2 text-sm text-gray-400">
+                  {savings >= 1000
+                    ? "Your estimated monthly opportunity is significant. Leave your details to request a Meterline follow-up."
+                    : savings < 50
+                      ? "Your estimated savings are currently modest. Register your interest in future price-change notifications; alerts are not automated yet."
+                      : "Leave your details to receive a copy of your cost-analysis follow-up."}
+                </p>
+              </div>
+              <form onSubmit={handleLeadSubmit} className="space-y-4">
+                <div className="hidden" aria-hidden="true">
+                  <label>
+                    Leave this field empty
+                    <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+                  </label>
+                </div>
+                <label className="block text-sm text-gray-300">
+                  Work email
+                  <input
+                    type="email"
+                    required
+                    maxLength={254}
+                    autoComplete="email"
+                    value={leadEmail}
+                    onChange={(e) => setLeadEmail(e.target.value)}
+                    placeholder="you@company.com"
+                    className="mt-2 w-full rounded-lg border border-white/10 bg-[#080D12] p-3 outline-none focus:border-emerald-400"
+                  />
+                </label>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block text-sm text-gray-300">
+                    Company (optional)
+                    <input
+                      type="text"
+                      maxLength={100}
+                      value={leadCompany}
+                      onChange={(e) => setLeadCompany(e.target.value)}
+                      placeholder="Company name"
+                      className="mt-2 w-full rounded-lg border border-white/10 bg-[#080D12] p-3"
+                    />
+                  </label>
+                  <label className="block text-sm text-gray-300">
+                    Role
+                    <select
+                      required
+                      value={leadRole}
+                      onChange={(e) => setLeadRole(e.target.value)}
+                      className="mt-2 w-full rounded-lg border border-white/10 bg-[#080D12] p-3"
+                    >
+                      <option value="">Select your role</option>
+                      <option value="Founder / Owner">Founder / Owner</option>
+                      <option value="Engineering">Engineering</option>
+                      <option value="Product">Product</option>
+                      <option value="Finance / Operations">Finance / Operations</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </label>
+                </div>
+                <label className="block text-sm text-gray-300">
+                  Monthly AI API spend
+                  <select
+                    required
+                    value={leadSpendBand}
+                    onChange={(e) => setLeadSpendBand(e.target.value)}
+                    className="mt-2 w-full rounded-lg border border-white/10 bg-[#080D12] p-3"
+                  >
+                    <option value="under-100">Under $100</option>
+                    <option value="100-1000">$100–$1,000</option>
+                    <option value="1000-10000">$1,000–$10,000</option>
+                    <option value="10000-50000">$10,000–$50,000</option>
+                    <option value="over-50000">Over $50,000</option>
+                    <option value="unsure">Not sure</option>
+                  </select>
+                </label>
+                <label className="flex items-start gap-3 text-xs text-gray-400">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={leadConsent}
+                    onChange={(e) => setLeadConsent(e.target.checked)}
+                    className="mt-0.5 accent-emerald-400"
+                  />
+                  I agree to receive a confirmation and a follow-up about this AI cost analysis.
+                </label>
+                <button
+                  type="submit"
+                  disabled={isSubmittingLead}
+                  className="w-full rounded-lg bg-emerald-400 py-3 font-bold text-[#080D12] hover:bg-emerald-300 disabled:opacity-50"
+                >
+                  {isSubmittingLead ? "Saving..." : savings >= 1000 ? "Request a Meterline follow-up →" : savings < 50 ? "Register interest →" : "Submit details →"}
+                </button>
+                {leadError && <p role="alert" className="text-sm text-red-400">{leadError}</p>}
+                {leadStatus && <p role="status" className="text-sm text-emerald-300">{leadStatus}</p>}
+              </form>
+              <p className="text-xs text-gray-500">
+                Your contact details are stored in Upstash for up to one year and are not included in public report links.
+              </p>
+            </section>
           </section>
         )}
       </div>
