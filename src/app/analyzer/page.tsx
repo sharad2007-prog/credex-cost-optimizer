@@ -936,6 +936,29 @@ export default function AnalyzerPage() {
 
                   <div className="my-4 border-t border-white/10" />
 
+                  <div className="space-y-3">
+                    <h3 className="font-semibold">Estimated savings by optimization lever</h3>
+                    {[
+                      { label: "Prompt caching", value: optimization.cachingSavings },
+                      { label: "Batch processing", value: optimization.batchingSavings },
+                      { label: "Model routing", value: optimization.routingSavings },
+                      { label: "Committed capacity (20%)", value: optimization.committedCapacitySavings },
+                    ].map((item) => (
+                      <div key={item.label}>
+                        <div className="mb-1 flex justify-between gap-3 text-sm">
+                          <span className="text-gray-300">{item.label}</span>
+                          <strong>${item.value.toFixed(2)}</strong>
+                        </div>
+                        <div className="h-2 overflow-hidden rounded-full bg-white/10">
+                          <div className="h-full rounded-full bg-emerald-400" style={{ width: `${optimization.totalSavings > 0 ? (item.value / optimization.totalSavings) * 100 : 0}%` }} />
+                        </div>
+                      </div>
+                    ))}
+                    <p className="text-xs text-gray-500">Sequential estimates: each lever is applied to the remaining cost, so savings are not double-counted.</p>
+                  </div>
+
+                  <div className="my-4 border-t border-white/10" />
+
                   <p className="text-sm text-gray-400">
                     Optimized monthly cost
                   </p>
