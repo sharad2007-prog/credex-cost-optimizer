@@ -77,7 +77,7 @@ npm test
 npm run build
 ```
 
-The current documented automated suite has 37 unit test cases across five files. See [TESTS.md](TESTS.md) for the inventory and limits.
+The current documented automated suite has 43 unit test cases across five files. See [TESTS.md](TESTS.md) for the inventory and limits.
 
 ## Five important trade-off decisions
 
