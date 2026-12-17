@@ -75,48 +75,22 @@ The participant said a model-comparison and cost-estimation tool would save time
 
 This record reflects one WhatsApp text conversation. The participant's name/initials, exact role, interview date, and duration were not captured in the supplied transcript and must be confirmed if available. The findings represent one participant and should not be generalized to all customers.
 
-### Conversation 2 — Illustrative sample only (not a conducted interview)
+### Conversation 2
 
-> **Research integrity note:** The following is a fictional example drafted for formatting and practice. It has not been verified with Saurabh Vishwas, is not a transcript of a real conversation, and must not be counted toward the assignment's three genuine customer interviews.
+- Participant:
+- Role:
+- Date:
+- LLM APIs used:
+- Monthly API spend:
+- Main problems:
+- Direct quotes (at least 3):
+  1.
+  2.
+  3.
+- Feedback about TokenWise:
+- Key learning:
 
-- **Participant label in supplied draft:** Saurabh Vishwas (unverified; do not treat as a confirmed interview participant).
-- **Role:** Student (unverified).
-- **Company stage:** Individual projects / early-stage (illustrative).
-- **LLM APIs:** OpenAI and Gemini (illustrative).
-- **Monthly spend:** ₹500–₹1,000 (illustrative estimate, not verified).
-- **Interview duration:** 5–10 minutes was stated in the draft; no interview has been confirmed.
-
-#### Illustrative responses — fictional, not direct customer quotes
-
-**Q1. Which AI APIs do you use?**
-
-I mainly use OpenAI and Gemini for building small applications, testing chatbot features, and generating responses.
-
-**Q2. Who manages and pays for the API usage?**
-
-I manage the API keys and payments myself.
-
-**Q3. What is your biggest challenge with API costs?**
-
-It is difficult to predict the monthly bill. During development, I make many test requests, and the costs can increase without me noticing.
-
-**Q4. How do you choose between different models?**
-
-I usually try a smaller model first. If it gives acceptable results, I don't see a reason to pay more for a powerful model.
-
-**Q5. Would a cost-optimization tool be useful?**
-
-Yes. A tool that compares models and estimates monthly spending would help me decide which model to use.
-
-**Q6. What feature would you value most?**
-
-I would prefer monthly spending reports and alerts when API usage increases unexpectedly.
-
-#### Illustrative product insight
-
-Developers may value predictable monthly spending and quality comparisons more than simply finding the cheapest model. This is a hypothesis to validate through a real interview, not a research finding.
-
-### Conversation 3 — Pending genuine interview
+### Conversation 3
 
 - Participant:
 - Role:
@@ -133,7 +107,7 @@ Developers may value predictable monthly spending and quality comparisons more t
 
 ## 5. Insights and Product Decisions
 
-Complete this section after the three genuine interviews have been conducted.
+Complete this section after all three genuine interviews have been conducted.
 
 - Most common customer problem:
 - Most requested feature:
@@ -142,7 +116,7 @@ Complete this section after the three genuine interviews have been conducted.
 
 ## 6. Limitations
 
-Only genuine conversations and exact participant quotes should be recorded as customer research. Hypothetical responses must be clearly labelled and must not count toward the assignment's three required conversations. Confirm missing participant details where possible. The assignment requires three qualifying conversations with people who pay for LLM APIs; the current document contains one supplied conversation and one fictional illustrative example.
+Only genuine conversations and exact participant quotes should be recorded. Do not treat hypothetical responses or assumptions as customer research. Confirm missing participant details where possible. The assignment requires three qualifying conversations with people who pay for LLM APIs; this document currently records only one.
 
 ---
 
