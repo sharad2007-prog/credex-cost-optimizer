@@ -8,6 +8,7 @@ export type ModelPricing = {
   sourceUrl: string;
   lastVerified: string;
   pricingNote?: string;
+  isReferenceOnly?: boolean;
   cachedInputPrice?: number;
   batchInputPrice?: number;
   batchOutputPrice?: number;
@@ -34,12 +35,14 @@ export const modelPricing: ModelPricing[] = [
 
   { id: "deepseek-v4-pro", name: "DeepSeek V4 Pro", provider: "DeepSeek", tier: "flagship", inputPrice: 1.32, outputPrice: 3.96, sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing/", lastVerified: checked, pricingNote: "Peak rate. Off-peak rate is half; actual cost depends on request time." },
   { id: "deepseek-v4-flash", name: "DeepSeek V4.1 Flash", provider: "DeepSeek", tier: "mid-tier", inputPrice: 0.3, outputPrice: 1.2, sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing/", lastVerified: checked, pricingNote: "API model alias: deepseek-flash. Peak rate; off-peak rate is half, and actual cost depends on request time." },
-  { id: "deepseek-v4-flash-cache", name: "DeepSeek V4.1 Flash (cache-hit rate)", provider: "DeepSeek", tier: "smallest", inputPrice: 0.006, outputPrice: 1.2, sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing/", lastVerified: checked, pricingNote: "Cache-hit input rate; not an independent model. Included for reference only." },
+  { id: "deepseek-v4-flash-cache", name: "DeepSeek V4.1 Flash (cache-hit rate)", provider: "DeepSeek", tier: "smallest", inputPrice: 0.006, outputPrice: 1.2, sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing/", lastVerified: checked, isReferenceOnly: true, pricingNote: "Cache-hit input rate; not an independent model. Included for reference only." },
 
   { id: "groq-gpt-oss-120b", name: "GPT-OSS 120B (Groq)", provider: "Groq · hosted open-weight", tier: "flagship", inputPrice: 0.33, outputPrice: 0.71, sourceUrl: "https://console.groq.com/docs/models", lastVerified: checked },
   { id: "groq-qwen-3-8-27b", name: "Qwen 3.8 27B (Groq)", provider: "Groq · hosted open-weight", tier: "mid-tier", inputPrice: 0.8, outputPrice: 4, sourceUrl: "https://console.groq.com/docs/models", lastVerified: checked },
   { id: "groq-gpt-oss-20b", name: "GPT-OSS 20B (Groq)", provider: "Groq · hosted open-weight", tier: "smallest", inputPrice: 0.17, outputPrice: 0.36, sourceUrl: "https://console.groq.com/docs/models", lastVerified: checked },
 ];
+
+export const selectableModelPricing = modelPricing.filter((model) => !model.isReferenceOnly);
 
 export function calculateMonthlyCost(
   requests: number,
