@@ -26,6 +26,26 @@ type ParsedWorkload = {
   avgOutputTokens: number;
 };
 
+type WorkloadLine = {
+  id: string;
+  name: string;
+  modelId: string;
+  requests: string;
+  inputTokens: string;
+  outputTokens: string;
+  taskType: string;
+  qualityRequirement: string;
+  repeatedPrefixShare: string;
+  batchEligibleShare: string;
+};
+
+type MultiLineResult = {
+  currentTotal: number;
+  comparison: { name: string; totalCost: number }[];
+  lineCosts: { id: string; name: string; modelName: string; totalCost: number }[];
+};
+
+
 export default function AnalyzerPage() {
   const [useCase, setUseCase] = useState("");
   const [requests, setRequests] = useState("100000");
@@ -56,6 +76,63 @@ export default function AnalyzerPage() {
 
   const [shareUrl, setShareUrl] = useState("");
 
+  const [workloadLines, setWorkloadLines] = useState<WorkloadLine[]>([]);
+  const [multiLineResult, setMultiLineResult] = useState<MultiLineResult | null>(null);
+
+  function addWorkloadLine() {
+    setWorkloadLines((lines) => [...lines, {
+      id: crypto.randomUUID(),
+      name: `Workload ${lines.length + 2}`,
+      modelId: "gpt-6-2-sol",
+      requests: "10000",
+      inputTokens: "1000",
+      outputTokens: "500",
+      taskType: "general",
+      qualityRequirement: "balanced",
+      repeatedPrefixShare: "0",
+      batchEligibleShare: "0",
+    }]);
+    setMultiLineResult(null);
+  }
+
+  function updateWorkloadLine(id: string, field: keyof Omit<WorkloadLine, "id">, value: string) {
+    setWorkloadLines((lines) => lines.map((line) => line.id === id ? { ...line, [field]: value } : line));
+    setMultiLineResult(null);
+  }
+
+  function removeWorkloadLine(id: string) {
+    setWorkloadLines((lines) => lines.filter((line) => line.id !== id));
+    setMultiLineResult(null);
+  }
+
+  function calculateMultiLineCosts() {
+    const allLines = [
+      { id: "primary", name: useCase.trim() || "Primary workload", modelId: currentModel, requests, inputTokens, outputTokens },
+      ...workloadLines,
+    ];
+    for (const line of allLines) {
+      const values = [line.requests, line.inputTokens, line.outputTokens].map(Number);
+      if (line.modelId === "other" || values.some((value) => !Number.isSafeInteger(value) || value <= 0)) {
+        alert("Choose a catalogued model and enter positive whole numbers for every workload line.");
+        return;
+      }
+    }
+    const lineCosts = allLines.map((line) => {
+      const model = modelPricing.find((item) => item.id === line.modelId)!;
+      const cost = calculateMonthlyCost(Number(line.requests), Number(line.inputTokens), Number(line.outputTokens), model);
+      return { id: line.id, name: line.name, modelName: model.name, totalCost: cost.totalCost };
+    });
+    const comparison = modelPricing.map((model) => ({
+      name: model.name,
+      totalCost: allLines.reduce((sum, line) => sum + calculateMonthlyCost(Number(line.requests), Number(line.inputTokens), Number(line.outputTokens), model).totalCost, 0),
+    })).sort((a, b) => a.totalCost - b.totalCost);
+    setMultiLineResult({
+      currentTotal: lineCosts.reduce((sum, line) => sum + line.totalCost, 0),
+      comparison,
+      lineCosts,
+    });
+  }
+
   // Restore local draft asynchronously after mount to avoid hydration mismatch.
   const [draftRestored, setDraftRestored] = useState(false);
 
@@ -74,6 +151,7 @@ export default function AnalyzerPage() {
             setPriority(draft.priority as Priority);
           }
           if (typeof draft.workloadDescription === "string") setWorkloadDescription(draft.workloadDescription);
+          if (Array.isArray(draft.workloadLines)) setWorkloadLines(draft.workloadLines.filter((line): line is WorkloadLine => !!line && typeof line === "object" && typeof line.id === "string" && typeof line.name === "string" && typeof line.modelId === "string" && typeof line.requests === "string" && typeof line.inputTokens === "string" && typeof line.outputTokens === "string" && typeof line.taskType === "string" && typeof line.qualityRequirement === "string" && typeof line.repeatedPrefixShare === "string" && typeof line.batchEligibleShare === "string"));
           if (typeof draft.cachingPercent === "number") setCachingPercent(draft.cachingPercent);
           if (typeof draft.batchingPercent === "number") setBatchingPercent(draft.batchingPercent);
           if (typeof draft.routingPercent === "number") setRoutingPercent(draft.routingPercent);
@@ -102,6 +180,7 @@ export default function AnalyzerPage() {
           currentModel,
           priority,
           workloadDescription,
+          workloadLines,
           cachingPercent,
           batchingPercent,
           routingPercent,
@@ -120,6 +199,7 @@ export default function AnalyzerPage() {
     currentModel,
     priority,
     workloadDescription,
+    workloadLines,
     cachingPercent,
     batchingPercent,
     routingPercent,
@@ -389,6 +469,74 @@ export default function AnalyzerPage() {
             <p role="status" className="text-sm text-emerald-400">
               {parseMessage}
             </p>
+          )}
+        </section>
+
+        {/* Additional workloads: additive calculator, independent of the original single-workload flow */}
+        <section className="mt-8 space-y-5 rounded-2xl border border-white/10 bg-[#101820] p-8">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-widest text-emerald-400">Multi-workload analysis</p>
+            <h2 className="mt-2 text-xl font-bold">Add workloads using different models</h2>
+            <p className="mt-2 text-sm text-gray-400">The main workload above is included automatically. Add more workloads to calculate a combined monthly total. Each line keeps its own model and token volume.</p>
+          </div>
+          {workloadLines.map((line, index) => (
+            <div key={line.id} className="space-y-4 rounded-xl border border-white/10 p-5">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold">{line.name || `Workload ${index + 2}`}</h3>
+                <button type="button" onClick={() => removeWorkloadLine(line.id)} className="text-sm text-red-300 hover:text-red-200">Remove</button>
+              </div>
+              <label className="block text-sm text-gray-300">Workload name
+                <input value={line.name} onChange={(e) => updateWorkloadLine(line.id, "name", e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#080D12] p-3" />
+              </label>
+              <label className="block text-sm text-gray-300">Current model
+                <select value={line.modelId} onChange={(e) => updateWorkloadLine(line.id, "modelId", e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#080D12] p-3">
+                  {modelPricing.map((model) => <option key={model.id} value={model.id}>{model.provider} — {model.name} ({model.tier})</option>)}
+                </select>
+              </label>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <label className="text-sm text-gray-300">Monthly requests
+                  <input type="number" min="1" step="1" value={line.requests} onChange={(e) => updateWorkloadLine(line.id, "requests", e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#080D12] p-3" />
+                </label>
+                <label className="text-sm text-gray-300">Input tokens/request
+                  <input type="number" min="1" step="1" value={line.inputTokens} onChange={(e) => updateWorkloadLine(line.id, "inputTokens", e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#080D12] p-3" />
+                </label>
+                <label className="text-sm text-gray-300">Output tokens/request
+                  <input type="number" min="1" step="1" value={line.outputTokens} onChange={(e) => updateWorkloadLine(line.id, "outputTokens", e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#080D12] p-3" />
+                </label>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="text-sm text-gray-300">Task type
+                  <select value={line.taskType} onChange={(e) => updateWorkloadLine(line.id, "taskType", e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#080D12] p-3">
+                    <option value="general">General</option><option value="chatbot">Chatbot</option><option value="coding">Coding</option><option value="classification">Classification</option><option value="summarization">Summarization</option><option value="extraction">Data extraction</option>
+                  </select>
+                </label>
+                <label className="text-sm text-gray-300">Quality requirement
+                  <select value={line.qualityRequirement} onChange={(e) => updateWorkloadLine(line.id, "qualityRequirement", e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#080D12] p-3">
+                    <option value="economy">Economy</option><option value="balanced">Balanced</option><option value="high">High</option>
+                  </select>
+                </label>
+                <label className="text-sm text-gray-300">Repeated-prefix share (%)
+                  <input type="number" min="0" max="100" value={line.repeatedPrefixShare} onChange={(e) => updateWorkloadLine(line.id, "repeatedPrefixShare", e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#080D12] p-3" />
+                </label>
+                <label className="text-sm text-gray-300">Batch-eligible traffic (%)
+                  <input type="number" min="0" max="100" value={line.batchEligibleShare} onChange={(e) => updateWorkloadLine(line.id, "batchEligibleShare", e.target.value)} className="mt-2 w-full rounded-lg border border-white/10 bg-[#080D12] p-3" />
+                </label>
+              </div>
+            </div>
+          ))}
+          <button type="button" onClick={addWorkloadLine} className="w-full rounded-lg border border-emerald-400/50 py-3 font-semibold text-emerald-300 hover:bg-emerald-400/10">+ Add another workload</button>
+          <button type="button" onClick={calculateMultiLineCosts} className="w-full rounded-lg bg-emerald-400 py-3 font-bold text-[#080D12] hover:bg-emerald-300">Calculate combined workload cost</button>
+          {multiLineResult && (
+            <div className="space-y-4 rounded-xl border border-emerald-400/30 p-5">
+              <div><p className="text-sm text-gray-400">Combined current monthly cost</p><p className="mt-1 text-3xl font-bold text-emerald-400">${multiLineResult.currentTotal.toFixed(2)}</p></div>
+              <div><h3 className="font-semibold">Per-workload cost breakdown</h3>
+                {multiLineResult.lineCosts.map((line) => <div key={line.id} className="flex justify-between gap-3 border-b border-white/10 py-3 text-sm"><span>{line.name} · {line.modelName}</span><strong>${line.totalCost.toFixed(2)}</strong></div>)}
+              </div>
+              <div><h3 className="font-semibold">If all workloads used one model</h3>
+                {multiLineResult.comparison.slice(0, 5).map((model) => <div key={model.name} className="flex justify-between gap-3 border-b border-white/10 py-3 text-sm"><span>{model.name}</span><strong>${model.totalCost.toFixed(2)}</strong></div>)}
+              </div>
+              <p className="text-xs text-gray-500">Comparison assumes every workload could use the same model. Validate task quality, latency, caching and batch eligibility before switching. The percentages above are captured as workload metadata and are not yet applied as discounts.</p>
+            </div>
           )}
         </section>
 
