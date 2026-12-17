@@ -164,7 +164,7 @@ npm run build
 - Collects work email, optional company, role, and monthly AI spend band after a cost analysis.
 - Stores lead records in the configured Upstash Redis database for up to one year; the index retains the latest 10,000 lead keys.
 - Applies a five-submission-per-IP-per-hour limit and validates all fields server-side.
-- Sends a confirmation email through Resend when `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL` are configured. Without these optional values, the lead is still stored and the UI clearly reports that email confirmation is not enabled.
+- Sends a confirmation email through Resend when `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL` are configured. Without these optional values, the lead is still stored and the UI clearly reports that email confirmation is not enabled. If Resend rejects a message or cannot be reached, the UI says the email was not sent, and the server log records the Resend status and a redacted error message.
 - Public report URLs do not include lead contact details.
 
 ## Cost Calculation

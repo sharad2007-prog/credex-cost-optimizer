@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { validateLeadInput } from "@/lib/lead-validation";
+import type { EmailResult } from "@/lib/confirmation-email";
 
 
 const leadSaveScript = `
@@ -70,10 +71,25 @@ async function saveLead(ipAddress: string, lead: Record<string, unknown>) {
   }
 }
 
-async function sendConfirmationEmail(email: string): Promise<boolean> {
+// Resend error messages can quote addresses or keys, so scrub them before logging.
+function redact(value: unknown, secrets: string[]): string {
+  if (typeof value !== "string") return "unknown";
+  return secrets
+    .filter(Boolean)
+    .reduce((text, secret) => text.split(secret).join("[redacted]"), value)
+    .replace(/[^\s<>()"'`]+@[^\s<>()"'`]+/g, "[email]")
+    .replace(/\bre_[A-Za-z0-9_]+/g, "[key]")
+    .slice(0, 300);
+}
+
+async function sendConfirmationEmail(email: string): Promise<EmailResult> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !from) return false;
+  if (!apiKey || !from) {
+    const missing = [!apiKey && "RESEND_API_KEY", !from && "RESEND_FROM_EMAIL"].filter(Boolean);
+    console.error(`[leads] Confirmation email not configured. Missing: ${missing.join(", ")}`);
+    return { emailSent: false, emailError: "not_configured" };
+  }
 
   try {
     const response = await fetch("https://api.resend.com/emails", {
@@ -91,9 +107,22 @@ async function sendConfirmationEmail(email: string): Promise<boolean> {
       }),
       cache: "no-store",
     });
-    return response.ok;
-  } catch {
-    return false;
+    if (response.ok) return { emailSent: true };
+
+    const details = (await response.json().catch(() => null)) as
+      { name?: unknown; message?: unknown } | null;
+    const secrets = [apiKey, email];
+    console.error("[leads] Resend rejected the confirmation email", {
+      status: response.status,
+      name: redact(details?.name, secrets),
+      message: redact(details?.message, secrets),
+    });
+    return { emailSent: false, emailError: "rejected" };
+  } catch (error) {
+    console.error("[leads] Resend request failed", {
+      name: error instanceof Error ? error.name : "unknown",
+    });
+    return { emailSent: false, emailError: "request_failed" };
   }
 }
 
@@ -135,6 +164,6 @@ export async function POST(request: Request) {
     }, { status });
   }
 
-  const emailSent = await sendConfirmationEmail(validation.data.email);
-  return NextResponse.json({ success: true, emailSent, leadId: saved.leadId });
+  const emailResult = await sendConfirmationEmail(validation.data.email);
+  return NextResponse.json({ success: true, ...emailResult, leadId: saved.leadId });
 }
