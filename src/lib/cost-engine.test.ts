@@ -63,6 +63,25 @@ describe("modelPricing catalogue", () => {
   });
 });
 
+
+  it("uses the official Claude Haiku 5.5 base rates", () => {
+    const model = get("claude-haiku-5-5");
+    expect(model.inputPrice).toBe(0.05);
+    expect(model.outputPrice).toBe(0.25);
+    expect(model.pricingNote).toContain("up to 100K tokens");
+  });
+
+  it("uses the official Groq GPT-OSS 20B rates", () => {
+    const model = get("groq-gpt-oss-20b");
+    expect(model.inputPrice).toBe(0.17);
+    expect(model.outputPrice).toBe(0.36);
+  });
+
+  it("documents the DeepSeek Flash API alias and cache-hit reference", () => {
+    expect(get("deepseek-v4-flash").pricingNote).toContain("deepseek-flash");
+    expect(get("deepseek-v4-flash-cache").pricingNote).toContain("not an independent model");
+  });
+
 describe("calculateProviderAwareSavings", () => {
   it("applies cached-input and batch rates to separate traffic shares", () => {
     const result = calculateProviderAwareSavings({
