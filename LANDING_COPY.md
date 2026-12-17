@@ -1,52 +1,55 @@
-﻿# TokenWise — Landing Page Copy
+# TokenWise — Landing Page Copy
 
-## Hero Section
+## Hero
 
 ### Stop Overpaying for AI APIs.
-
-Understand your LLM spending, compare model costs, and explore optimization opportunities with TokenWise.
-
+**Subhead:** Estimate LLM workload costs, compare model prices, and explore savings before you scale.
 **Primary CTA:** Analyze Your AI Costs
+**Secondary CTA:** See How It Works
 
-**Secondary CTA:** Explore How It Works
+## Problem
 
-## The Problem
+AI API bills are difficult to predict when different features use different models, prompt sizes, and request volumes. Provider dashboards show usage after it happens, but teams also need a practical way to estimate the cost of a workload before launch.
 
-AI API costs can become difficult to predict as application usage grows. Different models have different input and output prices, and choosing the wrong model can increase monthly spending.
+## Solution
 
-## The Solution
+TokenWise turns workload assumptions into a transparent monthly estimate. Describe one or more AI workloads, review the extracted fields, compare configured model prices, and test optimization scenarios. Input and output token costs remain visible so users can understand the estimate.
 
-TokenWise helps developers estimate monthly LLM costs using workload information, compare model pricing, and explore potential savings through optimization strategies.
+## How it works
 
-## How It Works
+1. **Describe:** Enter workload details manually or describe them in plain English.
+2. **Review:** Check and edit request volumes, token counts, task type, and assumptions.
+3. **Compare:** See estimated monthly spend and lower-price model alternatives.
+4. **Explore:** Simulate caching, batching, routing, and committed-capacity scenarios.
+5. **Share:** Generate a report link without including lead contact details.
 
-1. **Describe Your Workload:** Enter usage details manually or describe your workload in plain English.
-2. **Analyze Your Costs:** Estimate input and output token costs and compare supported models.
-3. **Explore Optimizations:** Adjust caching, batching, model routing, and committed-capacity assumptions.
-4. **Share Your Report:** Generate a shareable cost analysis report.
+## Primary audience
 
-## Key Features
+Developers, technical founders, and small engineering teams building AI-powered applications and paying for LLM API usage.
 
-- AI-assisted workload extraction.
-- LLM model pricing comparison.
-- Transparent input and output cost calculations.
-- Optimization scenario simulator.
-- Shareable cost reports.
+## FAQs
 
-## Who Is It For?
+**1. Are the cost estimates exact?**  
+No. Estimates use configured public pricing and the workload values entered by the user. Actual invoices can differ because of model versions, discounts, caching, retries, context tiers, and provider-specific billing.
 
-- Developers building AI-powered applications.
-- Startup founders managing API expenses.
-- Engineering teams evaluating LLM providers.
+**2. Does TokenWise guarantee the suggested savings?**  
+No. Optimization sliders are scenario estimates. TokenWise does not change provider settings or guarantee that a cheaper model will maintain quality.
 
-## Call to Action
+**3. Does TokenWise store my API keys?**  
+The current analyzer does not ask users to enter provider API keys. The Gemini integration key is a server-side application secret and must never be entered into the browser.
+
+**4. Where is my data stored?**  
+Analyzer drafts are stored in the browser's local storage. Lead details are stored in the configured Upstash Redis database. Shareable report data is encoded in the report URL rather than stored in a report database. Do not put confidential prompts or personal data in a public share link.
+
+**5. Can I use TokenWise without AI intake?**  
+Yes. Manual workload entry and editing are available. AI extraction is optional and requires the server-side Gemini and Upstash configuration.
+
+## CTA
 
 ### Make Your AI Spending Easier to Understand.
+Start with one workload, review the assumptions, and see the monthly estimate.
+**CTA:** Analyze Your AI Costs
 
-Start analyzing your workload and explore potential ways to reduce API costs.
+## Trust and accuracy note
 
-**CTA:** Get Started
-
-## Important Disclaimer
-
-TokenWise provides estimates based on configured pricing data and user-provided assumptions. Optimization savings are simulated estimates, not guaranteed results. Actual costs depend on provider pricing, usage, model selection, and application behavior.
+TokenWise is a planning tool, not a billing provider. Pricing is sourced from provider documentation and should be rechecked before purchasing decisions. Model tiers are price-positioning labels, not benchmark-certified quality rankings. Savings are estimates, not guaranteed outcomes.
