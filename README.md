@@ -7,7 +7,7 @@ TokenWise helps developers estimate monthly LLM API spending across multiple wor
 
 ## Demo
 
-**Demo video:** The recording was uploaded to Google Drive, but a verified public share URL has not yet been added here. Add the Drive URL with viewer access before submitting the assignment. Do not submit a private or inaccessible link.
+**Demo video:** [Watch the TokenWise demo](https://drive.google.com/file/d/1TP-UlUxNlzlmHdm28oqR4zt6mguuUiv6/view?usp=drive_link) (Google Drive).
 
 ## Screenshots
 
@@ -98,8 +98,7 @@ Prices are configured reference values in USD per million tokens. See [PRICING_S
 ## Known limitations to disclose
 
 - Lead records currently use Upstash Redis; the assignment's preferred persistent database list names Supabase, Firebase, Cloudflare D1, Neon, or Postgres. This should be migrated before claiming full backend compliance.
-- The demo video public URL still needs to be inserted above.
-- The required set of three completed, genuine 10–15-minute customer interviews needs participant verification. Do not count draft/reconstructed conversations as completed interviews.
+- The three customer conversations are documented in [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md), based on the project owner's confirmation that they genuinely took place. Exact durations and some participant details were not recorded, so they are not claimed as verified 10–15-minute interviews.
 - Model quality and latency are not benchmarked. Optimization levers are estimates and do not configure provider accounts.
 - Shareable reports are encoded in URLs rather than stored in a report database.
 
