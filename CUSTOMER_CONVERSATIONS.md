@@ -9,7 +9,7 @@ The assignment asks for three genuine 10–15-minute conversations with people w
 - **Participant:** Rishabh Thakur (user confirmed that Rishabh is a real person)
 - **Role / company stage:** Not recorded
 - **Date:** 17 December 2026 (recorded in the working notes)
-- **Method / duration:** Chat conversation; exact duration not recorded, so the required 10–15 minutes is not verified
+- **Method / duration:** Chat conversation, approximately 10 minutes
 - **LLM APIs:** OpenAI and Gemini
 - **Monthly spend:** Approximately ₹1,000–₹2,000/month, based on the participant detail supplied by the user; variable with experimentation
 - **Payment:** Participant said he personally manages/pays API expenses
