@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-TokenWise is a Next.js App Router application using React, TypeScript, Tailwind CSS, Vitest, Gemini, Upstash Redis, Supabase Postgres, and optional Resend email. It accepts manual or natural-language multi-workload input, validates extracted values, calculates estimated token costs deterministically, compares catalogue models, simulates optimization levers, captures leads, and creates shareable reports.
+TokenWise is a Next.js App Router application using React, TypeScript, Tailwind CSS, Vitest, Gemini, Upstash Redis, and optional Resend email. It accepts manual or natural-language multi-workload input, validates extracted values, calculates estimated token costs deterministically, compares catalogue models, simulates optimization levers, captures leads, and creates shareable reports.
 
 ## 2. High-level architecture
 
@@ -23,8 +23,7 @@ flowchart TD
   OPT --> REPORT
   REPORT --> RP[/report/id: report page + OG metadata]
   A --> LEAD[/api/leads]
-  LEAD --> RATE[Upstash: lead IP rate limit]
-  LEAD --> DB[Supabase Postgres: public.leads]
+  LEAD --> REDIS[Upstash lead storage]
   LEAD --> MAIL[Optional Resend email]
 ```
 
@@ -35,7 +34,7 @@ flowchart TD
 3. The client allows editing before calculation. The cost engine uses catalogue prices per million tokens and computes input and output cost independently. It does not ask Gemini to calculate money.
 4. Model alternatives are sorted using configured price data and tier filters. The tier names are not measured quality scores; users must run their own task-specific evaluations.
 5. Optimization estimates are applied sequentially to the remaining baseline: caching, batching, model routing, then committed capacity. The chart shows the dollar contribution from each lever. The order prevents treating overlapping percentages as independent additive savings.
-6. Lead submissions are validated on the server. Upstash Redis applies an atomic limit of five submissions per IP per hour; the lead record itself is inserted into Supabase Postgres `public.leads` using a server-only secret key. Optional Resend confirmation emails include a validated TokenWise report link when supplied.
+6. Lead submissions are validated and rate-limited. Lead data is stored in Upstash Redis; optional Resend confirmation emails include a validated TokenWise report link when supplied.
 7. Report data is serialized into a share URL. The report route renders the analysis and dynamic Open Graph/Twitter metadata. Contact details are not part of the report payload. There is no persistent report database today.
 
 ## 4. Stack choices
@@ -44,16 +43,13 @@ flowchart TD
 - **React + TypeScript:** supports interactive workload editing and typed data contracts.
 - **Tailwind CSS:** allows rapid responsive UI iteration.
 - **Gemini + `@google/genai`:** extracts structured workload fields from plain-English descriptions; it is not used for arithmetic.
-- **Upstash Redis:** provides shared state for AI rate limits, daily budget reservations, and lead-submission rate limits. Lead records are not stored in Redis.
-- **Supabase Postgres:** stores validated lead records in `public.leads`; inserts happen only in the server route using `SUPABASE_SECRET_KEY`. The secret is never sent to the browser and must not use a `NEXT_PUBLIC_` prefix.
+- **Upstash Redis:** provides shared state for rate limits, budget reservations, and current lead records in a serverless environment. This is operationally simple, but lead storage does not meet the assignment's preferred database list and should be migrated to Supabase, Neon, Postgres, Cloudflare D1, or Firebase.
 - **Vitest:** tests calculation, validation, and optimization logic without requiring live provider calls.
 - **Resend:** optional transactional email delivery.
 
 ## 5. Cost, latency, and abuse bounds
 
 The intake endpoint limits descriptions to 2,000 characters, output to a bounded token count, and calls to ten per IP per hour. A Redis atomic reservation reserves $0.05 per accepted request against a $5 UTC-day budget, which caps reservations at 100 accepted calls per day globally. Reservations are not refunded after failures. This is a conservative request-budget guard, not actual provider invoice metering; the assumption that each bounded Gemini call costs less than the reservation must be rechecked when model, prompt, token limits, or provider prices change.
-
-Lead submissions are limited to five per IP per hour using an atomic Redis counter. Supabase stores only validated lead fields: email, optional company, role, spend band, consent, optional report URL, and database-generated ID/timestamp. Supabase Row Level Security remains enabled; the server-only secret key is used for inserts and is never exposed to client bundles.
 
 AI latency is external-provider dependent and is not currently measured or guaranteed. The deterministic cost calculation and report rendering do not require an LLM call. Manual input remains available if AI intake is unavailable.
 
@@ -78,11 +74,11 @@ This is a proposed scale path, not a claim that a 10,000-report/day load test ha
 - `src/lib/lead-validation.ts`: validates lead fields and optional report URL.
 - `src/lib/llm-guard.ts`: performs the shared Redis-backed rate and budget reservation.
 - Cost and optimization calculations live in `src/lib/cost-engine.ts` and `src/lib/optimization-engine.ts`.
-- See [TESTS.md](TESTS.md) for the current test inventory and exact commands.
+- See [TESTS.md](TESTS.md) for the current five-file, 43-case unit test inventory and exact commands.
 
 ## 8. Security and privacy
 
-- Gemini, Redis, Supabase, and Resend credentials are server-only environment variables.
+- Gemini, Redis, and Resend credentials are server-only environment variables.
 - AI text is length-limited and treated as untrusted data; structured output is validated before use.
 - Lead payloads are validated on the server and rate-limited.
 - The optional report URL is restricted to the TokenWise production hostname and expected report path before inclusion in an email.
@@ -91,12 +87,12 @@ This is a proposed scale path, not a claim that a 10,000-report/day load test ha
 
 ## 9. Known limitations
 
+- Lead storage uses Upstash Redis rather than one of the assignment's listed database options.
 - There are no standardized model quality or latency benchmarks.
 - Optimization levers are scenario estimates, not provider-side integrations.
 - Reports are encoded in URLs and are not centrally stored or revocable.
 - No verified load test at 10,000 reports/day has been run.
 - AI extraction quality and latency depend on Gemini availability and must be reviewed by the user.
-- Lead inserts require the Supabase project URL and server-only secret to be configured in every Vercel environment where the API is expected to run.
 
 ---
 
