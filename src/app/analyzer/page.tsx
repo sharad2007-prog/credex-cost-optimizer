@@ -41,10 +41,11 @@ type WorkloadLine = {
   batchEligibleShare: string;
 };
 
+type ModelAlternative = { name: string; provider: string; tier: string; totalCost: number; reason: string };
 type MultiLineResult = {
   currentTotal: number;
   comparison: { name: string; totalCost: number }[];
-  lineCosts: { id: string; name: string; modelName: string; totalCost: number; cachingSavings: number; batchingSavings: number; optimizedCost: number; cachingSupported: boolean; batchingSupported: boolean }[];
+  lineCosts: { id: string; name: string; modelName: string; totalCost: number; cachingSavings: number; batchingSavings: number; optimizedCost: number; cachingSupported: boolean; batchingSupported: boolean; alternatives: ModelAlternative[]; taskType: string; qualityRequirement: string }[];
 };
 
 
@@ -131,6 +132,15 @@ export default function AnalyzerPage() {
     }
     const lineCosts = allLines.map((line) => {
       const model = selectableModelPricing.find((item) => item.id === line.modelId)!;
+      const quality = "qualityRequirement" in line ? line.qualityRequirement : "balanced";
+      const task = "taskType" in line ? line.taskType : "general";
+      const alternatives = selectableModelPricing
+        .filter((candidate) => quality !== "high" || candidate.tier !== "smallest")
+        .map((candidate) => ({ name: candidate.name, provider: candidate.provider, tier: candidate.tier,
+          totalCost: calculateMonthlyCost(Number(line.requests), Number(line.inputTokens), Number(line.outputTokens), candidate).totalCost,
+          reason: candidate.id === model.id ? "Current model baseline" : candidate.tier + " candidate for " + task.replaceAll("-", " ") + "; validate quality on representative examples" }))
+        .sort((a, b) => a.totalCost - b.totalCost)
+        .slice(0, 3);
       const cost = calculateMonthlyCost(Number(line.requests), Number(line.inputTokens), Number(line.outputTokens), model);
       const providerSavings = calculateProviderAwareSavings({
         requests: Number(line.requests),
@@ -148,6 +158,9 @@ export default function AnalyzerPage() {
         optimizedCost: providerSavings.estimatedCostAfterProviderDiscounts,
         cachingSupported: providerSavings.cachingSupported,
         batchingSupported: providerSavings.batchingSupported,
+        alternatives,
+        taskType: task,
+        qualityRequirement: quality,
       };
     });
     const comparison = selectableModelPricing.map((model) => ({
@@ -590,7 +603,17 @@ export default function AnalyzerPage() {
             <div className="space-y-4 rounded-xl border border-emerald-400/30 p-5">
               <div><p className="text-sm text-gray-400">Combined current monthly cost</p><p className="mt-1 text-3xl font-bold text-emerald-400">${multiLineResult.currentTotal.toFixed(2)}</p></div>
               <div><h3 className="font-semibold">Per-workload cost breakdown</h3>
-                {multiLineResult.lineCosts.map((line) => <div key={line.id} className="flex justify-between gap-3 border-b border-white/10 py-3 text-sm"><span>{line.name} · {line.modelName}</span><strong>${line.totalCost.toFixed(2)}</strong><p className="text-xs text-gray-500">Provider-aware estimate after cache/batch: ${line.optimizedCost.toFixed(2)} · Cache savings: ${line.cachingSavings.toFixed(2)} · Batch savings: ${line.batchingSavings.toFixed(2)}{!line.cachingSupported && !line.batchingSupported ? " · Provider rates not configured" : ""}</p></div>)}
+                {multiLineResult.lineCosts.map((line) => <div key={line.id} className="border-b border-white/10 py-4 text-sm">
+                  <div className="flex justify-between gap-3"><span>{line.name} · {line.modelName}</span><strong>${line.totalCost.toFixed(2)}</strong></div>
+                  <p className="mt-1 text-xs text-gray-500">Provider-aware estimate after cache/batch: ${line.optimizedCost.toFixed(2)} · Cache savings: ${line.cachingSavings.toFixed(2)} · Batch savings: ${line.batchingSavings.toFixed(2)}{!line.cachingSupported && !line.batchingSupported ? " · Provider rates not configured" : ""}</p>
+                  <p className="mt-3 font-semibold">Top model options · {line.qualityRequirement} quality preference</p>
+                  {line.alternatives.map((option, index) => <div key={option.name} className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/5 p-3">
+                    <span>{index + 1}. {option.provider} · {option.name} <span className="text-xs text-gray-400">({option.tier})</span></span>
+                    <strong>${option.totalCost.toFixed(2)}/mo</strong>
+                    <span className="w-full text-xs text-gray-500">{option.reason}</span>
+                  </div>)}
+                  <p className="mt-2 text-xs text-amber-300">Tier labels are price-positioning guidance, not verified quality benchmarks. Test task accuracy and latency before routing.</p>
+                </div>)}
               </div>
               <div><h3 className="font-semibold">If all workloads used one model</h3>
                 {multiLineResult.comparison.slice(0, 5).map((model) => <div key={model.name} className="flex justify-between gap-3 border-b border-white/10 py-3 text-sm"><span>{model.name}</span><strong>${model.totalCost.toFixed(2)}</strong></div>)}
