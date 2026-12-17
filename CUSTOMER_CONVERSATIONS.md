@@ -198,27 +198,96 @@ The intended participants are:
 - Key learning: Forecasting and budget control may be distinct needs from simply viewing current API costs.
 - Product change to consider: Explore monthly usage forecasting and budget thresholds alongside model recommendations. Validate these needs with further interviews.
 
-### Conversation 3
+### Conversation 3 — Aditya Sharma
 
-- Participant:
-- Role:
-- Date:
-- Duration:
-- Method:
-- LLM APIs used:
-- Monthly API spend:
-- Main problems:
-- Direct quotes (at least 3):
-  1.
-  2.
-  3.
-- Feedback about TokenWise:
-- Key learning:
-- Product change based on this conversation:
+- Participant: Aditya Sharma
+- Role: Not specified
+- Date: Not provided
+- Duration: Not recorded
+- Method: Not specified
+- LLM APIs used: OpenAI and Gemini
+- Monthly API spend: Not disclosed
+- Main problems: Difficulty identifying which application features consume the most tokens; inconsistent request sizes; limited measurement of the impact of prompt and request optimizations.
+
+#### Conversation transcript
+
+**You:** Hey Aditya! How are you?
+
+**Aditya:** Hey! I'm doing good. What's up?
+
+**You:** I'm working on a project called TokenWise. It helps developers understand their AI API costs and optimize their usage. Can I ask you a few questions about your experience with AI APIs?
+
+**Aditya:** Sure! Go ahead.
+
+**You:** Do you currently work with AI APIs such as OpenAI, Gemini, or Claude?
+
+**Aditya:** Yes, I have used OpenAI and Gemini APIs in a couple of projects.
+
+**You:** What kind of applications do you use them in?
+
+**Aditya:** Mostly applications that involve text processing, summarization, and chatbot functionality.
+
+**You:** Do you personally pay for the API usage?
+
+**Aditya:** Yes, I manage the API expenses for my projects.
+
+**You:** What do you find most difficult about understanding your API usage?
+
+**Aditya:** Understanding which particular feature or operation is consuming the most tokens. I can see the overall usage, but identifying the expensive parts isn't always straightforward.
+
+**You:** Do all your API requests consume roughly the same number of tokens?
+
+**Aditya:** No, not really. Some requests are very short, while others contain large prompts or longer conversations. Their costs can be quite different.
+
+**You:** How do you handle large prompts or repeated context?
+
+**Aditya:** I try to keep prompts relevant and avoid sending unnecessary information. But managing repeated context can still be difficult.
+
+**You:** Have you ever had to change your application's design because of API costs?
+
+**Aditya:** Yes, sometimes I think about reducing unnecessary requests or shortening prompts to keep the usage under control.
+
+**You:** Do you measure whether these changes actually reduce costs?
+
+**Aditya:** Not in a very systematic way. I mostly compare the usage before and after by checking the provider dashboard.
+
+**You:** What matters more to you when optimizing an AI application: lower cost or maintaining consistent output quality?
+
+**Aditya:** Maintaining quality is important. Saving money doesn't help if the application starts giving poor responses.
+
+**You:** Would a tool that breaks down costs by workload or application feature be useful?
+
+**Aditya:** Yes. That would help identify which parts of an application need optimization first.
+
+**You:** What else would you want such a tool to provide?
+
+**Aditya:** I would like to see input and output token costs separately, along with a comparison of different optimization methods.
+
+**You:** Would it be useful to see the estimated savings before applying an optimization?
+
+**Aditya:** Definitely. It would help me decide whether making a change is worth the effort.
+
+**You:** Would you trust automated recommendations for reducing API costs?
+
+**Aditya:** I would consider them, but I would want to understand why a recommendation was made and what trade-offs it might involve.
+
+**You:** That's really helpful. Thanks for sharing your experience!
+
+**Aditya:** You're welcome! Hope TokenWise turns out well.
+
+#### Key findings
+
+- Direct quotes:
+  1. “Understanding which particular feature or operation is consuming the most tokens.”
+  2. “Some requests are very short, while others contain large prompts or longer conversations.”
+  3. “I would want to understand why a recommendation was made and what trade-offs it might involve.”
+- Feedback about TokenWise: Interested in workload-level cost breakdowns, separate input/output token costs, optimization comparisons, and transparent recommendations.
+- Key learning: Overall spend alone may not explain which features drive costs; developers also need visibility into token consumption and the trade-offs of optimization.
+- Product change to consider: Explore workload-level input/output cost breakdowns and explainable optimization recommendations. Validate these needs with further interviews.
 
 ## 5. Insights and Product Decisions
 
-Complete this section after all three qualifying interviews have been conducted. Findings from the first two conversations are preliminary and should not be treated as representative of all target customers.
+The three conversation records above are preliminary qualitative feedback. Summarize recurring themes only after confirming participant details and that each participant meets the assignment's eligibility criteria.
 
 - Most common customer problem:
 - Most requested feature:
