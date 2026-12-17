@@ -5,10 +5,10 @@ The assignment requests one entry per day in a fixed format. The project owner r
 ## Day 1 — 12 December 2026
 
 - **Hours worked:** Approximately 2–3 hours (user-reported; exact daily time not tracked).
-- **Shipped today:** No commit for this date is visible in the repository history reviewed for this log. Add any work actually completed from personal notes.
+- **Shipped today:** No dated commit is visible for this day in the repository history reviewed for this log. The exact tasks shipped were not preserved in the available notes.
 - **Learned:** Not reliably recorded.
 - **Stuck on:** Not reliably recorded.
-- **Tomorrow:** Continue the next planned project task based on the actual work log.
+- **Tomorrow:** The next-day plan was not preserved in the available notes.
 
 ## Day 2 — 13 December 2026
 
@@ -21,10 +21,10 @@ The assignment requests one entry per day in a fixed format. The project owner r
 ## Day 3 — 14 December 2026
 
 - **Hours worked:** Approximately 2–3 hours (user-reported; exact daily time not tracked).
-- **Shipped today:** No commit for this date is visible in the repository history reviewed for this log. This does not establish that the day was off.
+- **Shipped today:** No dated commit is visible for this day in the repository history reviewed for this log. The exact tasks shipped were not preserved; absence of a commit does not establish that the day was off.
 - **Learned:** Not reliably recorded.
 - **Stuck on:** Not reliably recorded.
-- **Tomorrow:** Continue implementation and document the work actually completed.
+- **Tomorrow:** The next-day plan was not preserved in the available notes.
 
 ## Day 4 — 15 December 2026
 
