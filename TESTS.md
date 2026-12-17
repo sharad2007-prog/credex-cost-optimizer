@@ -1,27 +1,31 @@
 # TokenWise — Testing Documentation
 
-## Automated test suite
+## Automated test inventory
 
-The repository uses Vitest for unit tests, TypeScript for static checks, ESLint for linting, and the Next.js production build for build verification.
+The current `main` branch contains five Vitest test files and **43 test cases**:
 
-### Current test inventory on `main`
-
-The five test files contain **37 test cases**:
-
-| Test file | Cases | Coverage |
+| Test file | Cases | What is covered |
 |---|---:|---|
-| `src/lib/cost-engine.test.ts` | 15 | Input/output cost math, zero workloads, scaling, catalogue validation, official price entries, cache-hit reference handling, provider-aware cache/batch shares, unsupported providers, invalid shares |
+| `src/lib/cost-engine.test.ts` | 15 | Input/output cost arithmetic, zero workloads, scaling, catalogue/pricing validation, cache-hit reference handling, provider-aware cache/batch shares, unsupported providers, invalid shares |
 | `src/lib/recommendation-engine.test.ts` | 5 | Cost priority, balanced priority, quality/speed caveats, empty results |
-| `src/lib/optimization-engine.test.ts` | 5 | Four sequential optimization levers, no-optimization baseline, zero baseline, invalid percentages and costs |
-| `src/lib/workload-validation.test.ts` | 5 | Valid structured intake and malformed/invalid values |
-| `src/lib/lead-validation.test.ts` | 7 | Email normalization, optional company, invalid email/spend band, consent, company length, non-object payload |
-| **Total** | **37** | |
+| `src/lib/optimization-engine.test.ts` | 5 | Sequential optimization levers, no-optimization baseline, zero baseline, invalid percentages and costs |
+| `src/lib/workload-validation.test.ts` | 9 | Valid structured workload input and malformed/invalid values |
+| `src/lib/lead-validation.test.ts` | 9 | Email normalization, optional company, invalid email/spend band, consent, company length, non-object payload |
+| **Total** | **43** | |
 
-This is a count of test cases in the current `main` branch, not a statement of line or branch coverage. The lead-report-URL validation tests are in PR #21 and are not included in this main-branch count until that PR is merged.
+The count is the number of declared test cases, not line or branch coverage. The lead report-URL checks are included in the current main test count only to the extent they exist in the merged lead-validation test file; check that file if the implementation changes.
 
-## CI verification
+## Cost-engine minimum coverage
 
-The GitHub Actions workflow `.github/workflows/ci.yml` runs on pushes to `main` and pull requests targeting `main`. It performs:
+The cost-engine suite has 15 test cases, exceeding the assignment's minimum of five. It covers the separate input/output formula, zero usage, proportional scaling, catalogue validation and provider-specific pricing references. The optimization suite covers sequential discounts so the same baseline dollars are not counted repeatedly as independent savings. Provider-aware caching/batching tests cover supported and unsupported configurations.
+
+## LLM input validation
+
+The workload-validation suite has five cases, exceeding the assignment's minimum of two validation tests. It exercises valid structured data and rejects invalid or malformed values such as blank use cases, negative values, fractional token counts, and null/malformed responses. The parser API also caps descriptions and validates the model response before returning data.
+
+## CI pipeline
+
+`.github/workflows/ci.yml` runs on pushes to `main` and pull requests targeting `main`:
 
 1. `npm ci`
 2. `npm run lint`
@@ -29,7 +33,7 @@ The GitHub Actions workflow `.github/workflows/ci.yml` runs on pushes to `main` 
 4. `npm test`
 5. `npm run build`
 
-The latest main-branch CI run observed during this documentation update completed successfully. PR checks are tracked separately on their respective pull requests.
+A successful CI run is evidence for that exact commit only. Check the latest `main` workflow run before submission; do not rely on an earlier green run after further code changes.
 
 ## Run locally
 
@@ -41,18 +45,23 @@ npm test
 npm run build
 ```
 
-On Windows PowerShell environments where script execution policy blocks npm/npx PowerShell shims, use `npm.cmd` and `npx.cmd`.
+On Windows PowerShell, use `npm.cmd` and `npx.cmd` if execution policy blocks the PowerShell shims.
 
-## API validation and manual checks
+## Manual verification
 
-The workload-intake endpoint is `POST /api/parse-workload`. Its automated validation tests cover valid structured data, empty use cases, negative numbers, decimal token counts, and null or malformed responses.
+- Test AI intake with a valid Gemini key and Upstash credentials; review every extracted/defaulted field.
+- Test manual entry with no AI credentials to confirm the manual path remains usable.
+- Add, edit, remove, and reload multiple workloads to verify browser persistence.
+- Generate a report and open the share URL in a private/incognito window.
+- Check the report's Open Graph/Twitter metadata using a metadata inspector.
+- Submit a lead with and without an optional report URL; verify the email only when Resend is configured with an eligible sender.
+- Verify rate-limit and daily-budget rejection paths in a non-production test environment.
 
-A manual Gemini API request depends on a valid `GEMINI_API_KEY` and external provider availability. Do not treat a successful historical manual request as a repeatable automated integration test.
+These are manual test instructions, not claims that every check has been executed in the current session.
 
-## Known limitations
+## Limitations
 
-- The automated suite is unit-focused; no browser-based end-to-end suite is currently documented.
-- Gemini responses and provider availability depend on external services.
-- Public model prices must be rechecked against provider pricing pages; unit tests validate catalogue invariants and selected documented entries, not live prices.
-- No line/branch coverage percentage is claimed.
-- Production behavior of external services such as Redis and Resend requires separate environment-backed verification.
+- The suite is unit-focused; no browser-based end-to-end suite is documented.
+- Live Gemini behavior depends on credentials and external provider availability.
+- No automated price-fetcher test proves that catalogue values remain current after the documented check date.
+- No 10,000-report/day load test is currently documented.
