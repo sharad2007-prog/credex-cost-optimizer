@@ -49,7 +49,7 @@ Conversation themes: forecasting when usage grows, budget controls across projec
 - **Participant:** Aditya Sharma (real conversation confirmed by the user)
 - **Role / company stage:** Not recorded
 - **Date / method / duration:** Working notes list 17 December; method and exact duration were not recorded
-- **LLM APIs / payment:** The draft says OpenAI and Gemini and that the participant manages project expenses; verify directly before counting this as a completed interview
+- **LLM APIs / payment:** Working notes say OpenAI and Gemini and that the participant manages project expenses; monthly spend was not recorded
 - **Monthly spend:** Not disclosed
 - **Evidence status:** The user has confirmed that this was a real conversation. The exact duration, monthly spend, and verbatim wording of the statements were not recorded in the available notes.
 
