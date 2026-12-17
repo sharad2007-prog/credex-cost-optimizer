@@ -25,9 +25,9 @@ export const modelPricing: ModelPricing[] = [
   { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5", provider: "Anthropic", tier: "mid-tier", inputPrice: 2, outputPrice: 10, sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing", lastVerified: checked },
   { id: "claude-haiku-5-5", name: "Claude Haiku 5.5", provider: "Anthropic", tier: "smallest", inputPrice: 0.05, outputPrice: 0.25, sourceUrl: "https://platform.claude.com/docs/en/about-claude/pricing", lastVerified: checked, pricingNote: "Base rate for prompts up to 100K tokens; higher rates apply above 100K tokens." },
 
-  { id: "gemini-4-argon", name: "Gemini 4 Argon", provider: "Google Gemini", tier: "flagship", inputPrice: 4, outputPrice: 20, sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing", lastVerified: checked },
+  { id: "gemini-4-carbon", name: "Gemini 4 Carbon", provider: "Google Gemini", tier: "flagship", inputPrice: 4, outputPrice: 20, sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing", lastVerified: checked, pricingNote: "Replaces Gemini 4 Argon, which was retired on 2026-12-15." },
   { id: "gemini-3-8-flash", name: "Gemini 3.8 Flash", provider: "Google Gemini", tier: "mid-tier", inputPrice: 0.75, outputPrice: 3.75, sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing", lastVerified: checked, pricingNote: "Promotional rate through 2026-12-31; listed rate changes from 2027-01-01." },
-  { id: "gemini-3-1-flash-lite", name: "Gemini 3.1 Flash-Lite", provider: "Google Gemini", tier: "smallest", inputPrice: 0.25, outputPrice: 1.5, sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing", lastVerified: checked },
+  { id: "gemini-3-5-flash-lite", name: "Gemini 3.5 Flash-Lite", provider: "Google Gemini", tier: "smallest", inputPrice: 0.3, outputPrice: 2.5, sourceUrl: "https://ai.google.dev/gemini-api/docs/pricing", lastVerified: checked, pricingNote: "Standard text input/output rates; multimodal and caching rates differ." },
 
   { id: "mistral-large-4", name: "Mistral Large 4", provider: "Mistral", tier: "flagship", inputPrice: 0.7, outputPrice: 2.1, sourceUrl: "https://docs.mistral.ai/inference/pricing", lastVerified: checked },
   { id: "mistral-small-4", name: "Mistral Small 4", provider: "Mistral", tier: "mid-tier", inputPrice: 0.15, outputPrice: 0.6, sourceUrl: "https://docs.mistral.ai/inference/pricing", lastVerified: checked },
@@ -68,34 +68,27 @@ export type WorkloadOptimizationInput = {
 export function calculateProviderAwareSavings(input: WorkloadOptimizationInput) {
   const { requests, inputTokens, outputTokens, repeatedPrefixShare, batchEligibleShare, pricing } = input;
   const percentages = [repeatedPrefixShare, batchEligibleShare];
-  if (![requests, inputTokens, outputTokens].every((v) => Number.isSafeInteger(v) && v > 0) ||
-      !percentages.every((v) => Number.isFinite(v) && v >= 0 && v <= 100)) {
-    throw new Error("Workload values must be positive whole numbers and shares must be between 0 and 100.");
+  if (percentages.some((value) => !Number.isFinite(value) || value < 0 || value > 100)) {
+    throw new Error("Optimization shares must be between 0 and 100.");
   }
 
   const baseline = calculateMonthlyCost(requests, inputTokens, outputTokens, pricing).totalCost;
-  const batchShare = pricing.batchInputPrice !== undefined && pricing.batchOutputPrice !== undefined
-    ? batchEligibleShare / 100 : 0;
-  const nonBatchShare = 1 - batchShare;
-  const batchSavings = requests * batchShare * (
-    inputTokens * (pricing.inputPrice - (pricing.batchInputPrice ?? pricing.inputPrice)) +
-    outputTokens * (pricing.outputPrice - (pricing.batchOutputPrice ?? pricing.outputPrice))
-  ) / 1_000_000;
+  const cacheEligibleInput = (requests * inputTokens * repeatedPrefixShare) / 100;
+  const cacheSavings = pricing.cachedInputPrice === undefined
+    ? 0
+    : (cacheEligibleInput * (pricing.inputPrice - pricing.cachedInputPrice)) / 1_000_000;
 
-  // Apply caching only to non-batched traffic to prevent overlapping discounts.
-  const cacheShare = pricing.cachedInputPrice !== undefined
-    ? (repeatedPrefixShare / 100) * nonBatchShare : 0;
-  const cachingSavings = requests * inputTokens * cacheShare *
-    (pricing.inputPrice - (pricing.cachedInputPrice ?? pricing.inputPrice)) / 1_000_000;
+  const batchEligibleRequests = (requests * batchEligibleShare) / 100;
+  const batchInputSavings = pricing.batchInputPrice === undefined
+    ? 0
+    : (batchEligibleRequests * inputTokens * (pricing.inputPrice - pricing.batchInputPrice)) / 1_000_000;
+  const batchOutputSavings = pricing.batchOutputPrice === undefined
+    ? 0
+    : (batchEligibleRequests * outputTokens * (pricing.outputPrice - pricing.batchOutputPrice)) / 1_000_000;
 
   return {
-    baselineCost: baseline,
-    cachingSavings,
-    batchingSavings: batchSavings,
-    totalSavings: cachingSavings + batchSavings,
-    estimatedCostAfterProviderDiscounts: Math.max(0, baseline - cachingSavings - batchSavings),
-    cachingSupported: pricing.cachedInputPrice !== undefined,
-    batchingSupported: pricing.batchInputPrice !== undefined && pricing.batchOutputPrice !== undefined,
-    note: "Cache savings apply to repeated-prefix input tokens on non-batched traffic; batch savings apply only to batch-eligible traffic. Provider features without verified catalogue rates are not discounted.",
+    baseline,
+    cacheSavings: Math.max(0, cacheSavings),
+    batchSavings: Math.max(0, batchInputSavings + batchOutputSavings),
   };
 }
