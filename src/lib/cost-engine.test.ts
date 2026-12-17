@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { modelPricing, calculateMonthlyCost, calculateProviderAwareSavings } from "./cost-engine";
+import { modelPricing, selectableModelPricing, calculateMonthlyCost, calculateProviderAwareSavings } from "./cost-engine";
 
 const get = (id: string) => {
   const model = modelPricing.find((item) => item.id === id);
@@ -52,6 +52,12 @@ describe("calculateMonthlyCost", () => {
 });
 
 describe("modelPricing catalogue", () => {
+  it("keeps cache-hit reference rates out of selectable model options", () => {
+    expect(modelPricing.find((model) => model.id === "deepseek-v4-flash-cache")?.isReferenceOnly).toBe(true);
+    expect(selectableModelPricing.some((model) => model.id === "deepseek-v4-flash-cache")).toBe(false);
+    expect(selectableModelPricing.some((model) => model.id === "deepseek-v4-flash")).toBe(true);
+  });
+
   it("has unique ids and positive prices with sources", () => {
     const ids = modelPricing.map((m) => m.id);
     expect(new Set(ids).size).toBe(ids.length);
