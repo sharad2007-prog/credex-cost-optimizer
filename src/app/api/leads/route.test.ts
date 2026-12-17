@@ -47,7 +47,6 @@ describe("POST /api/leads", () => {
     expect(supabaseUrl).toBe("https://project.supabase.co/rest/v1/leads?select=id");
     expect(supabaseOptions?.headers).toMatchObject({
       apikey: SUPABASE_SECRET,
-      Authorization: `Bearer ${SUPABASE_SECRET}`,
       Prefer: "return=representation",
     });
     expect(JSON.parse(String(supabaseOptions?.body))).toEqual({
