@@ -156,6 +156,18 @@ export default function ReportContent() {
                 </p>
               </div>
 
+              <div className="rounded-xl border border-emerald-400/30 bg-[#101820] p-6">
+                <p className="text-sm text-gray-400">
+                  Annualized savings estimate
+                </p>
+                <p className="mt-2 text-3xl font-bold text-emerald-400">
+                  ${(report.totalSavings * 12).toFixed(2)}
+                </p>
+                <p className="mt-1 text-xs text-gray-500">
+                  Assumes the same monthly workload and savings for 12 months.
+                </p>
+              </div>
+
               <div className="rounded-xl border border-white/10 bg-[#101820] p-6">
                 <p className="text-sm text-gray-400">
                   Optimized monthly cost
