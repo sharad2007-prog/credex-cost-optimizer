@@ -842,7 +842,6 @@ export default function AnalyzerPage() {
                     value: routingPercent,
                     setter: setRoutingPercent,
                   },
-                  {
                 ].map((strategy) => (
                   <div key={strategy.label}>
                     <div className="mb-2 flex items-center justify-between">
