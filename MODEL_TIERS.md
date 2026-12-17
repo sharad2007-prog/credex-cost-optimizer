@@ -4,22 +4,20 @@
 
 TokenWise groups its configured model catalogue into **flagship**, **mid-tier**, and **smallest** price/positioning buckets. These are practical comparison labels, not provider-certified quality levels. A lower-priced model is not automatically suitable for every task, and a flagship label is not proof that a model will perform best on a particular prompt.
 
-The application compares estimated token costs. It does not currently run a standardized quality benchmark or collect live latency measurements. Therefore, the guidance below is a starting point for a user's own evaluation, not a benchmark-backed ranking.
+The application compares estimated token costs. It does not currently run a standardized quality benchmark or collect live latency measurements. The task guidance below is therefore an evaluation plan, not a claim that one named model has won a benchmark.
 
-## 2. Configured catalogue
+## 2. Configured catalogue and tier rationale
 
-The current application catalogue contains 18 entries across six provider groups:
+| Provider | Flagship bucket | Mid-tier bucket | Smallest bucket / reference | Evidence and placement rationale |
+|---|---|---|---|---|
+| OpenAI | GPT-6.2 Astra | GPT-6.2 Sol | GPT-6 Luna | Official OpenAI price sheet: Astra $8/$40, Sol $2/$10, Luna $0.10/$0.50 per million input/output tokens. Buckets reflect configured price/positioning, not measured quality. |
+| Anthropic | Claude Fable 5.2 | Claude Sonnet 5.5 | Claude Haiku 5.5 | Official Anthropic pricing sheet: Fable $8/$40, Sonnet $2/$10, Haiku $0.05/$0.25 (up to 100K prompt tokens). Buckets reflect configured price/positioning, not a quality score. |
+| Google Gemini | Gemini 4 Carbon | Gemini 3.8 Flash | Gemini 3.5 Flash-Lite | Official Google pricing and model descriptions: Carbon is described as its most capable reasoning model; Flash is a general multimodal model; Flash-Lite is described as cost-efficient for high-volume tasks. Prices are $4/$20, $0.75/$3.75 promo, and $0.30/$2.50 respectively. |
+| Mistral | Mistral Large 4 | Mistral Small 4 | Ministral 3 (3B) | Official Mistral model/pricing catalogue. Buckets reflect configured model size and price positioning; TokenWise has not benchmarked quality. |
+| DeepSeek | DeepSeek V4 Pro | DeepSeek V4.1 Flash | V4.1 Flash cache-hit price reference* | Official DeepSeek pricing distinguishes Pro and Flash pricing. The cache-hit row is a billing case, not a third model; it is excluded from selectable recommendations. |
+| Groq-hosted open-weight | GPT-OSS 120B | Qwen 3.8 27B | GPT-OSS 20B | Official Groq hosted model catalogue and pricing. Buckets reflect hosted model size/price positioning only; no independent quality comparison has been run. |
 
-| Provider | Flagship | Mid-tier | Smallest / reference |
-|---|---|---|---|
-| OpenAI | GPT-6.2 Astra | GPT-6.2 Sol | GPT-6 Luna |
-| Anthropic | Claude Fable 5.2 | Claude Sonnet 5.5 | Claude Haiku 5.5 |
-| Google Gemini | Gemini 4 Argon | Gemini 3.8 Flash | Gemini 3.1 Flash-Lite |
-| Mistral | Mistral Large 4 | Mistral Small 4 | Ministral 3 (3B) |
-| DeepSeek | DeepSeek V4 Pro | DeepSeek V4.1 Flash | V4.1 Flash cache-hit price reference* |
-| Groq-hosted open-weight | GPT-OSS 120B | Qwen 3.8 27B | GPT-OSS 20B |
-
-*The DeepSeek cache-hit entry is a pricing reference, not a separate model tier to recommend as a distinct model. Cached input has different billing from cache-miss input. See `PRICING_SOURCES.md`.
+*The DeepSeek cache-hit entry is a pricing reference, not a separate model tier to recommend as a distinct model. Cached input has different billing from cache-miss input. See `PRICING_SOURCES.md`.*
 
 ## 3. Task-specific evaluation guidance
 
@@ -59,16 +57,14 @@ Configured prices can become stale. Provider-specific pricing conditions—inclu
 
 ## 6. References
 
-Provider documentation used for model availability, pricing, and product context:
+- OpenAI pricing and model catalogue: https://developers.openai.com/api/docs/pricing
+- Anthropic pricing and model catalogue: https://platform.claude.com/docs/en/about-claude/pricing
+- Google Gemini pricing and model descriptions: https://ai.google.dev/gemini-api/docs/pricing
+- Mistral pricing and model catalogue: https://docs.mistral.ai/inference/pricing
+- DeepSeek models and pricing: https://api-docs.deepseek.com/quick_start/pricing/
+- Groq hosted models and pricing: https://console.groq.com/docs/models
 
-- OpenAI: https://developers.openai.com/api/docs/pricing
-- Anthropic: https://platform.claude.com/docs/en/about-claude/pricing
-- Google Gemini: https://ai.google.dev/gemini-api/docs/pricing
-- Mistral: https://docs.mistral.ai/inference/pricing
-- DeepSeek: https://api-docs.deepseek.com/quick_start/pricing/
-- Groq: https://console.groq.com/docs/models
-
-Provider pages describe their own model capabilities and pricing. TokenWise has not independently benchmarked the listed models.
+Provider pages support the listed model availability, pricing, and broad capability descriptions. TokenWise has not independently benchmarked the listed models, so no provider-specific quality superiority is claimed.
 
 ---
 
