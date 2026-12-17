@@ -2,7 +2,6 @@ import { createHash, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { validateLeadInput } from "@/lib/lead-validation";
 
-export const runtime = "nodejs";
 
 const leadSaveScript = `
 local count = redis.call("INCR", KEYS[1])
