@@ -1,66 +1,65 @@
 # TokenWise — Build Log
 
-This document tracks the development progress of TokenWise, an AI API Cost Optimizer.
+This log summarizes the six-day assignment build. It records implementation work that is reflected in the project history and documentation. Exact daily working hours were not tracked, so they are marked as **not recorded** rather than estimated after the fact.
 
-## Development Milestones
+## Day 1 — Project setup and core experience
+- Set up the Next.js application, TypeScript, Tailwind CSS, and the initial project structure.
+- Built the TokenWise landing page and connected it to the analyzer.
+- Established the initial user flow for describing AI API workloads.
+- **Hours:** Not recorded.
 
-### 1. Project Initialization
-- Set up the Next.js application.
-- Configured the development environment.
-- Established the initial project structure.
+## Day 2 — Cost calculation and model recommendations
+- Implemented deterministic monthly cost calculations with separate input-token and output-token costs.
+- Added model pricing entries and comparison logic.
+- Built the recommendation engine around the selected optimization priority.
+- Added automated tests for cost calculations and recommendation behavior.
+- **Hours:** Not recorded.
 
-### 2. Landing Page
-- Created the TokenWise landing page.
-- Added product introduction and feature sections.
-- Implemented navigation to the analyzer.
+## Day 3 — Workload analysis and optimization
+- Expanded the analyzer to support multiple workload lines and workload-specific inputs.
+- Added task type, quality preference, request volume, token volume, and optimization assumptions.
+- Implemented sequential savings estimates for caching, batching, model routing, and committed capacity to avoid applying each percentage to the original baseline.
+- Added validation and tests around optimization calculations.
+- **Hours:** Not recorded.
 
-### 3. Cost Calculation Engine
-- Implemented deterministic monthly API cost calculations.
-- Added separate input and output token cost calculations.
-- Created automated unit tests.
+## Day 4 — AI intake, persistence, and shareable reports
+- Integrated Gemini-powered natural-language workload intake with structured response validation and a manual-entry fallback.
+- Added workload draft persistence so inputs can be restored after reload.
+- Implemented shareable report routes and report presentation.
+- Added input limits and safeguards around AI intake requests.
+- **Hours:** Not recorded.
 
-### 4. Recommendation Engine
-- Implemented model recommendations based on user-selected priorities.
-- Added cost-based recommendation logic.
-- Handled cases where quality or speed benchmarks are unavailable.
-- Added automated tests.
+## Day 5 — Lead capture, email, and security
+- Implemented lead capture fields for email, optional company, role, and monthly spend band.
+- Connected lead storage and transactional email handling.
+- Added server-side validation, abuse controls, and a daily AI-request budget guard.
+- Improved error handling and status feedback for email submission.
+- **Hours:** Not recorded.
 
-### 5. Optimization Simulator
-- Implemented caching, batching, model routing, and committed-capacity simulations.
-- Added sequential savings calculations.
-- Added validation for optimization percentages.
-- Created automated tests.
+## Day 6 — Testing, documentation, and submission preparation
+- Updated project documentation, including setup instructions, architecture, pricing notes, and customer conversations.
+- Added three product screenshots to the README and prepared a demo-video link on a documentation branch.
+- Completed and merged the customer-interview documentation corrections.
+- Reviewed the application through local and deployed workflows and recorded the available automated verification results.
+- **Hours:** Not recorded.
 
-### 6. Shareable Reports
-- Implemented report generation.
-- Added dynamic report routes.
-- Encoded report information into shareable URLs.
+## Day off / time not worked
+No full day off is confirmed in the available project record. A day-off entry is therefore not invented. Exact daily hours and any partial breaks were not tracked.
 
-### 7. AI-Powered Workload Intake
-- Integrated Google's Gemini API.
-- Created the `/api/parse-workload` endpoint.
-- Extracted workload information from natural-language descriptions.
-- Added structured response validation.
-- Preserved manual workload entry as a fallback.
-
-### 8. Documentation
-- Replaced the default README with TokenWise project documentation.
-- Created ARCHITECTURE.md to explain the system design.
-
-## Verification
-
-Latest recorded verification:
-- Automated tests: 23 passed.
+## Verification recorded during development
+- Automated tests: 23 passed in the recorded verification snapshot.
 - TypeScript check: passed.
 - ESLint: passed.
 - Production build: passed.
 - Gemini workload extraction: successfully tested.
 
-## Current Limitations
-- Optimization strategies are simulations, not provider-side integrations.
-- Model quality and latency benchmarks are not yet integrated.
-- Reports do not use persistent database storage.
-- Production deployment and performance audit results must be documented separately after verification.
+These are the results recorded during development; they should be rerun against the final submitted commit before submission.
+
+## Limitations acknowledged
+- Optimization strategies are estimates and do not execute provider-side changes.
+- Model quality and latency are not independently benchmarked by the application.
+- Shareable report data is encoded in the report URL rather than stored as a full persistent report record.
+- Pricing data requires ongoing verification against provider pricing pages.
 
 ---
 
