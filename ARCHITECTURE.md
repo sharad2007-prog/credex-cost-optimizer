@@ -2,301 +2,97 @@
 
 ## 1. Overview
 
-TokenWise is an AI API cost optimization dashboard built with Next.js, TypeScript, and Google's Gemini API.
+TokenWise is a Next.js App Router application using React, TypeScript, Tailwind CSS, Vitest, Gemini, Upstash Redis, and optional Resend email. It accepts manual or natural-language multi-workload input, validates extracted values, calculates estimated token costs deterministically, compares catalogue models, simulates optimization levers, captures leads, and creates shareable reports.
 
-The application accepts workload information, estimates monthly LLM API costs, compares supported models, simulates optimization strategies, and generates shareable reports.
+## 2. High-level architecture
 
-The architecture separates user interface components, API handling, validation, and deterministic business logic.
-
-## 2. High-Level Architecture
-
-```text
-                 USER
-                   |
-                   v
-          Next.js Frontend
-                   |
-          +--------+--------+
-          |                 |
-          v                 v
-    Landing Page       Analyzer Page
-                            |
-                 +----------+----------+
-                 |                     |
-                 v                     v
-          AI Workload Intake      Manual Input
-                 |
-                 v
-          Next.js API Route
-          /api/parse-workload
-                 |
-                 v
-             Gemini API
-                 |
-                 v
-          Structured JSON
-                 |
-                 v
-         Workload Validation
-                 |
-                 v
-          Analyzer State
-                 |
-                 v
-          Cost Calculation
-                 |
-          +------+------+
-          |             |
-          v             v
-     Model Comparison  Recommendations
-          |
-          v
-    Optimization Simulator
-          |
-          v
-     Shareable Report
-          |
-          v
-      /report/[id]
+```mermaid
+flowchart TD
+  U[User] --> FE[Next.js frontend]
+  FE --> LP[Landing page]
+  FE --> A[Analyzer: manual + localStorage]
+  A -->|plain-English description| API[/api/parse-workload]
+  API --> GUARD[Upstash: IP limit + daily reservation]
+  API --> GEM[Gemini structured extraction]
+  GEM --> VAL[Workload schema validation]
+  VAL --> A
+  A --> COST[Deterministic cost engine]
+  COST --> REC[Model alternatives + recommendation]
+  COST --> OPT[Sequential optimization engine]
+  REC --> REPORT[Shareable report URL]
+  OPT --> REPORT
+  REPORT --> RP[/report/id: report page + OG metadata]
+  A --> LEAD[/api/leads]
+  LEAD --> REDIS[Upstash lead storage]
+  LEAD --> MAIL[Optional Resend email]
 ```
 
-## 3. Technology Stack
-
-- **Next.js:** Application framework and server-side API routes.
-- **React:** Interactive user interface.
-- **TypeScript:** Type-safe application logic.
-- **Tailwind CSS:** UI styling.
-- **Google Gemini API:** Natural-language workload extraction.
-- **Vitest:** Unit testing.
-- **@google/genai:** Official Google GenAI SDK.
-
-## 4. Frontend Architecture
-
-### Landing Page
-
-Location: `src/app/page.tsx`
-
-Responsibilities:
-- Introduces TokenWise.
-- Explains the product's purpose and capabilities.
-- Provides navigation to the analyzer.
-
-### Analyzer Page
-
-Location: `src/app/analyzer/page.tsx`
-
-Responsibilities:
-- Accepts workload descriptions in plain English.
-- Sends descriptions to the workload parsing API.
-- Displays extracted workload information.
-- Allows users to enter or edit values manually.
-- Calculates estimated API costs.
-- Compares supported models.
-- Displays recommendations.
-- Provides optimization sliders.
-- Generates shareable reports.
-
-## 5. AI Workload Intake
-
-API location: `src/app/api/parse-workload/route.ts`
-
-The workload intake feature uses Google's Gemini API to extract structured information from natural-language descriptions.
-
-### Processing Flow
-
-1. The user enters a workload description.
-2. The frontend sends a POST request to `/api/parse-workload`.
-3. The API checks the description and its length.
-4. Gemini receives an extraction prompt.
-5. Gemini returns structured JSON.
-6. The response is parsed and validated.
-7. Valid data is returned to the frontend.
-8. Extracted values populate the analyzer inputs.
-
-### Extracted Fields
-
-| Field | Description |
-|---|---|
-| `useCase` | Application use case |
-| `monthlyRequests` | Monthly API request count |
-| `avgInputTokens` | Average input tokens per request |
-| `avgOutputTokens` | Average output tokens per request |
-
-Missing numerical information is represented as zero rather than guessed.
-
-### API Security
-
-- Gemini API requests are made from the server-side API route.
-- The API key is stored in `.env.local`.
-- The secret is accessed through `process.env.GEMINI_API_KEY`.
-- The API key is not exposed through a `NEXT_PUBLIC_` variable.
-
-## 6. Workload Validation
-
-Location: `src/lib/workload-validation.ts`
-
-AI-generated information is treated as untrusted input.
-
-The validation function checks:
-- The response is an object.
-- The use case is a non-empty string.
-- Numerical fields are safe integers.
-- Numerical values are not negative.
-
-Invalid responses are rejected before they are used by the analyzer.
-
-Tests are maintained in:
-
-`src/lib/workload-validation.test.ts`
-
-## 7. Cost Calculation Engine
-
-Location: `src/lib/cost-engine.ts`
-
-The cost engine calculates monthly expenditure using model-specific input and output token prices.
-
-### Formula
-
-Input cost:
-
-```text
-(monthly requests × input tokens × input price per million) / 1,000,000
-```
-
-Output cost:
-
-```text
-(monthly requests × output tokens × output price per million) / 1,000,000
-```
-
-Total cost:
-
-```text
-Input cost + Output cost
-```
-
-The engine is deterministic and independent of the AI extraction process.
-
-Tests:
-
-`src/lib/cost-engine.test.ts`
-
-## 8. Recommendation Engine
-
-Location: `src/lib/recommendation-engine.ts`
-
-The recommendation engine evaluates available model pricing based on the selected priority.
-
-Supported priorities:
-- Cost
-- Balanced
-- Quality
-- Speed
-
-The current implementation can recommend lower-cost options using available pricing data.
-
-It avoids making unsupported quality or speed recommendations when reliable model benchmarks are unavailable.
-
-Tests:
-
-`src/lib/recommendation-engine.test.ts`
-
-## 9. Optimization Engine
-
-Location: `src/lib/optimization-engine.ts`
-
-The optimization engine simulates potential savings from four strategies:
-
-1. Prompt caching
-2. Request batching
-3. Model routing
-4. Committed capacity
-
-Each percentage is applied sequentially to the remaining cost.
-
-For example, a caching reduction is applied first. Batching is then calculated against the remaining cost, followed by routing and committed capacity.
-
-The engine returns:
-- Individual strategy savings
-- Total estimated savings
-- Optimized estimated cost
-- Overall savings percentage
-
-These calculations are simulations based on user-provided assumptions, not actual provider-side optimizations.
-
-Tests:
-
-`src/lib/optimization-engine.test.ts`
-
-## 10. Shareable Report Architecture
-
-Location: `src/app/report/[id]/`
-
-The report feature generates a shareable URL containing serialized report information.
-
-The report includes:
-- Workload details
-- Selected model
-- Baseline monthly cost
-- Estimated savings
-- Optimized estimated cost
-- Optimization percentages
-- Selected priority
-
-The report data is encoded in URL query parameters.
-
-The current implementation does not use a database for report persistence.
-
-## 11. Testing Architecture
-
-Vitest is used to test the application's business logic.
-
-Current test coverage includes:
-
-| Test Suite | Tests |
-|---|---:|
-| Cost engine | 8 |
-| Recommendation engine | 5 |
-| Optimization engine | 5 |
-| Workload validation | 5 |
-| **Total** | **23** |
-
-The application has also passed TypeScript checks, ESLint, and a production build in the development environment.
-
-## 12. AI Abuse Protection and Cost Guard
-
-The plain-English intake endpoint uses a shared Upstash Redis database so limits work across serverless instances.
-
-Before calling Gemini, the server atomically:
-- Limits each IP hash to 10 requests per rolling one-hour key.
-- Reserves 5 cents from a UTC-day budget of $5.
-- Rejects requests when the hourly limit or daily reservation budget is reached.
-- Fails closed when Redis credentials are missing or Redis cannot be reached.
-
-The endpoint caps the description at 2,000 characters and Gemini output at 256 tokens. Each accepted request consumes its reservation even if the provider call fails; this is deliberately conservative and prevents retries from bypassing the budget. The guard is a request-reservation ceiling rather than a live provider invoice meter. The current reservation assumes the bounded Gemini extraction call costs less than $0.05; re-check provider pricing and the input/output limits before changing the model.
-
-Required server-only environment variables:
-- `UPSTASH_REDIS_REST_URL`
-- `UPSTASH_REDIS_REST_TOKEN`
-- `GEMINI_API_KEY`
-
-## 13. Known Limitations
-
-- Model pricing requires regular verification.
-- Quality and latency benchmarks are not yet integrated.
-- Optimization strategies are simulated rather than executed.
-- Reports are URL-based and do not have persistent database storage.
-- Gemini extraction depends on API availability and a valid API key.
-- Automated deployment and production monitoring require further implementation.
-
-## 14. Future Architecture Improvements
-
-- Add persistent report storage.
-- Integrate provider usage data.
-- Introduce real model performance benchmarks.
-- Add provider-side optimization integrations.
-- Extend abuse protection with monitoring and alerts; the current AI endpoint already uses a shared Redis-backed request and daily reservation guard.
-- Add automated CI/CD and production monitoring.
+## 3. Main request and data flows
+
+1. The browser collects workload rows. Each row contains a model ID, monthly request count, average input/output tokens, task type, quality preference, repeated-prefix share, and batch-eligible share. Analyzer drafts are restored from local storage.
+2. If the user chooses AI intake, the browser sends a bounded description to `POST /api/parse-workload`. The server checks the request length, reserves an IP/hour slot and daily budget through Upstash, calls Gemini with a structured JSON schema, validates the response, and returns up to ten workloads. Missing values are marked for review rather than represented as known facts.
+3. The client allows editing before calculation. The cost engine uses catalogue prices per million tokens and computes input and output cost independently. It does not ask Gemini to calculate money.
+4. Model alternatives are sorted using configured price data and tier filters. The tier names are not measured quality scores; users must run their own task-specific evaluations.
+5. Optimization estimates are applied sequentially to the remaining baseline: caching, batching, model routing, then committed capacity. The chart shows the dollar contribution from each lever. The order prevents treating overlapping percentages as independent additive savings.
+6. Lead submissions are validated and rate-limited. Lead data is stored in Upstash Redis; optional Resend confirmation emails include a validated TokenWise report link when supplied.
+7. Report data is serialized into a share URL. The report route renders the analysis and dynamic Open Graph/Twitter metadata. Contact details are not part of the report payload. There is no persistent report database today.
+
+## 4. Stack choices
+
+- **Next.js App Router:** combines frontend routes and server-side API endpoints in one deployable application.
+- **React + TypeScript:** supports interactive workload editing and typed data contracts.
+- **Tailwind CSS:** allows rapid responsive UI iteration.
+- **Gemini + `@google/genai`:** extracts structured workload fields from plain-English descriptions; it is not used for arithmetic.
+- **Upstash Redis:** provides shared state for rate limits, budget reservations, and current lead records in a serverless environment. This is operationally simple, but lead storage does not meet the assignment's preferred database list and should be migrated to Supabase, Neon, Postgres, Cloudflare D1, or Firebase.
+- **Vitest:** tests calculation, validation, and optimization logic without requiring live provider calls.
+- **Resend:** optional transactional email delivery.
+
+## 5. Cost, latency, and abuse bounds
+
+The intake endpoint limits descriptions to 2,000 characters, output to a bounded token count, and calls to ten per IP per hour. A Redis atomic reservation reserves $0.05 per accepted request against a $5 UTC-day budget, which caps reservations at 100 accepted calls per day globally. Reservations are not refunded after failures. This is a conservative request-budget guard, not actual provider invoice metering; the assumption that each bounded Gemini call costs less than the reservation must be rechecked when model, prompt, token limits, or provider prices change.
+
+AI latency is external-provider dependent and is not currently measured or guaranteed. The deterministic cost calculation and report rendering do not require an LLM call. Manual input remains available if AI intake is unavailable.
+
+## 6. Scaling design for 10,000 reports/day
+
+The current report design is stateless and URL-encoded, so rendering does not require a database read or a report-generation LLM call. Ten thousand report views per day average about 0.12 requests/second, although real traffic will be burstier. The current architecture can serve this with horizontally scaled Next.js/Vercel functions and CDN delivery for static assets, subject to load testing and the deployed plan's limits.
+
+If report creation or traffic grows materially, the next steps are:
+- Move report payloads into Postgres/Neon or another approved durable store and keep only an opaque, random report ID in the URL.
+- Add indexes for report ID, owner/workspace, and creation time; apply retention and deletion policies.
+- Cache immutable report responses at the edge with a short, explicit cache policy.
+- Move expensive exports and notifications to a queue rather than blocking page requests.
+- Keep cost calculations in the application tier and avoid an LLM call on report reads.
+- Add rate limits for report creation, observability for p50/p95 latency and error rates, and load tests at expected peak concurrency.
+- Separate lead records from public report data and enforce access controls on private lead data.
+
+This is a proposed scale path, not a claim that a 10,000-report/day load test has already passed.
+
+## 7. Validation and testing
+
+- `src/lib/workload-validation.ts`: validates structured AI workload output and rejects malformed objects, invalid counts, unsupported enums, and invalid percentages.
+- `src/lib/lead-validation.ts`: validates lead fields and optional report URL.
+- `src/lib/llm-guard.ts`: performs the shared Redis-backed rate and budget reservation.
+- Cost and optimization calculations live in `src/lib/cost-engine.ts` and `src/lib/optimization-engine.ts`.
+- See [TESTS.md](TESTS.md) for the current five-file, 37-case unit test inventory and exact commands.
+
+## 8. Security and privacy
+
+- Gemini, Redis, and Resend credentials are server-only environment variables.
+- AI text is length-limited and treated as untrusted data; structured output is validated before use.
+- Lead payloads are validated on the server and rate-limited.
+- The optional report URL is restricted to the TokenWise production hostname and expected report path before inclusion in an email.
+- Public reports omit email/company fields. URL-encoded report data should still be treated as shareable information: anyone with the URL may be able to view it.
+- The daily budget is reservation-based, not a live invoice meter.
+
+## 9. Known limitations
+
+- Lead storage uses Upstash Redis rather than one of the assignment's listed database options.
+- There are no standardized model quality or latency benchmarks.
+- Optimization levers are scenario estimates, not provider-side integrations.
+- Reports are encoded in URLs and are not centrally stored or revocable.
+- No verified load test at 10,000 reports/day has been run.
+- AI extraction quality and latency depend on Gemini availability and must be reviewed by the user.
 
 ---
 
